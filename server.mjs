@@ -1,4 +1,4 @@
-// Локальный запуск: node server.mjs  →  http://localhost:3000
+// Локальный запуск: node server.mjs  →  http://localhost:4321
 // Нужен для проверки формы и переходов между страницами. Читает настройки бота из .env.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -6,7 +6,7 @@ import { POST } from './api/send.mjs';
 
 try { process.loadEnvFile('.env'); } catch { console.log('Файла .env нет: форма будет открывать письмо.'); }
 const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4321;
 
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
@@ -24,4 +24,7 @@ createServer(async (req, res) => {
     const data = await readFile(new URL(`.${file}`, import.meta.url));
     res.writeHead(200, { 'Content-Type': types[file.split('.').pop()] ?? 'application/octet-stream' }).end(data);
   } catch { res.writeHead(404).end('Not found'); }
-}).listen(port, '127.0.0.1', () => console.log(`Сайт: http://localhost:${port}`));
+}).on('error', (e) => {
+  console.error(e.code === 'EADDRINUSE' ? `Порт ${port} занят. Закройте другую программу или задайте PORT в .env.` : e.message);
+  process.exit(1);
+}).listen(port, 'localhost', () => console.log(`Сайт: http://localhost:${port}`));
