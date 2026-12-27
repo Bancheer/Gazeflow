@@ -110,6 +110,40 @@ if (motion) {
     portrait.style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3));
   }, { passive: true });
 
+  // Роботы выезжают вслед за прокруткой и прячутся при прокрутке назад; как именно — в styles.css
+  const robots = $$('.portrait, .about-img, .attend-img, .mission > img, .vision > img, .speak-img, .more-img, .reach img, .mail-head').map((el) => ({ el, p: null }));
+  const progress = (el) => {
+    let top = 0; // без учёта сдвига самой анимации
+    for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
+    if (top < scrollY + innerHeight * 2) el.loading = 'eager';
+    let start = top - innerHeight * .9;
+    let end = start + innerHeight * .65;
+    if (start < 0) { start = 0; end = innerHeight * .45; } // картинка с первого экрана ждёт начала прокрутки
+    end = Math.min(end, document.documentElement.scrollHeight - innerHeight);
+    if (end <= start) return 1;
+    const t = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
+    return 1 - (1 - t) ** 2;
+  };
+  let frame = 0;
+  let last = 0;
+  const follow = (now) => {
+    const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 110); // плавно догоняем прокрутку
+    last = now;
+    frame = 0;
+    for (const r of robots) {
+      const goal = progress(r.el);
+      if (r.p === goal) continue;
+      r.p = r.p === null || Math.abs(goal - r.p) < .002 ? goal : r.p + (goal - r.p) * k;
+      r.el.style.setProperty('--p', r.p.toFixed(4));
+      if (r.p !== goal && !frame) frame = requestAnimationFrame(follow);
+    }
+  };
+  const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(follow); } };
+  if (robots.length) {
+    follow(performance.now());
+    for (const type of ['scroll', 'resize', 'load']) addEventListener(type, wake, { passive: true });
+  }
+
   // Блоки ниже первого экрана появляются при прокрутке
   show = new IntersectionObserver((entries) => {
     entries.filter((x) => x.isIntersecting).forEach(({ target }, i) => {

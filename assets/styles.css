@@ -488,6 +488,19 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .hero p,.hero-btns{animation:fade .8s .35s backwards}
   .hero-btns{animation-delay:.5s}
   .portrait{transform:perspective(1200px) scale(1.05) translate(calc(var(--mx,0)*calc(9*var(--u))),calc(var(--my,0)*calc(9*var(--u)))) rotateY(calc(var(--mx,0)*3deg));transition:transform .5s ease-out}
+
+  /* роботы появляются вслед за прокруткой: --p меняет main.js, 0 — спрятан, 1 — на месте */
+  .js :is(.portrait,.about-img){--p:0}
+  .portrait{translate:calc((var(--p,1) - 1)*var(--out,72%))}
+  .attend-img{translate:calc((1 - var(--p,1))*105%);rotate:calc((1 - var(--p,1))*14deg);transform-origin:50% 100%}
+  .about-img{clip-path:circle(calc(12% + var(--p,1)*110%) at 46% 42%)}
+  .mission>img{translate:calc((var(--p,1) - 1)*100%);clip-path:inset(0 0 0 calc((1 - var(--p,1))*100%))}
+  .vision>img{translate:calc((1 - var(--p,1))*100%);clip-path:inset(0 calc((1 - var(--p,1))*100%) 0 0)}
+  .speak-img{mask:linear-gradient(90deg,#000 calc(var(--p,1)*100%),#0000 calc(var(--p,1)*100%)) 0 0/calc(100%/9) 100%;translate:calc((1 - var(--p,1))*calc(60*var(--u)))}
+  .more-img{translate:calc((1 - var(--p,1))*110%);rotate:calc((1 - var(--p,1))*100deg)}
+  .reach img{filter:brightness(var(--p,1)) saturate(var(--p,1));scale:calc(.8 + var(--p,1)*.2);transform-origin:50% 100%}
+  .mail-head{translate:0 calc((1 - var(--p,1))*100%)}
+  main>.mail{overflow-y:clip}
 }
 @keyframes line{from{transform:translateY(120%);clip-path:inset(-20% -5% 100% -5%)}to{transform:none;clip-path:inset(-20% -5% -20% -5%)}}
 @keyframes fade{from{opacity:0;transform:translateY(20px)}}
@@ -532,7 +545,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .items p{width:auto}
 
   .intro{height:calc(1323*var(--u))}
-  .portrait{left:calc(-90*var(--u));top:calc(190*var(--u));width:calc(475*var(--u));height:calc(1200*var(--u))}
+  .portrait{--out:53%;left:calc(-90*var(--u));top:calc(190*var(--u));width:calc(475*var(--u));height:calc(1200*var(--u))}
   .hero{height:calc(562*var(--u));padding:calc(79*var(--u)) calc(24*var(--u)) 0}
   .hero h1{font-size:calc(75*var(--u));text-align:right}.hero h1 span+span{margin:calc(3*var(--u)) 0 0}
   .hero p{width:calc(523*var(--u));margin:calc(22*var(--u)) 0 0 calc(197*var(--u))}
@@ -690,7 +703,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .items{gap:calc(58*var(--u))}.items h3{font-size:calc(25.6*var(--u));line-height:1.14}.items .arr{margin-top:0}.items p{margin-top:calc(17*var(--u))}
   .mini,.about-top .mini{flex-direction:column;gap:calc(30*var(--u))}
   .intro{height:calc(1280*var(--u))}
-  .portrait{left:calc(-139*var(--u));top:calc(372*var(--u));width:calc(358*var(--u));height:calc(905*var(--u))}
+  .portrait{--out:34%;left:calc(-139*var(--u));top:calc(372*var(--u));width:calc(358*var(--u));height:calc(905*var(--u))}
   .hero{height:calc(665*var(--u));padding:calc(57*var(--u)) calc(16*var(--u)) 0}
   .hero h1{font-size:calc(47*var(--u));text-align:left;line-height:.851}
   .hero h1 span:first-child{width:calc(260*var(--u))}
