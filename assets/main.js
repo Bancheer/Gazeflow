@@ -59,98 +59,101 @@ for (const group of $$('.filters')) {
   });
 }
 
-// Отзывы: объёмная карусель крутится сама по кругу и ждёт, пока на ней двигают мышь, листают пальцем или стоит фокус.
-// Если мышь просто оказалась сверху при прокрутке или давно не двигается, карусель не останавливается
+// Отзывы: объёмная карусель без остановки вращается по кругу, под мышью замедляется
 const quotes = document.querySelector('.quotes');
 if (quotes) {
   let cards = $$('.quote', quotes);
   const size = cards.length;
-  if (motion) quotes.classList.add('ring');
-  if (motion) { // копии с обеих сторон, чтобы круг был без конца
+  const middle = (c) => c.offsetLeft + c.offsetWidth / 2 - quotes.clientWidth / 2;
+  if (!motion) { // без анимаций: обычная лента, листается вручную
+    const mark = () => {
+      const best = cards.reduce((a, b) => Math.abs(middle(a) - quotes.scrollLeft) <= Math.abs(middle(b) - quotes.scrollLeft) ? a : b);
+      for (const c of cards) c.classList.toggle('on', c === best);
+    };
+    quotes.scrollLeft = middle(cards[1]);
+    quotes.addEventListener('scroll', mark, { passive: true });
+    for (const c of cards) c.addEventListener('click', () => { quotes.scrollLeft = middle(c); });
+  } else {
+    quotes.classList.add('ring');
+    // копии с обеих сторон, чтобы круг был без конца
     const copy = () => cards.map((c) => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); return d; });
     const before = copy(), after = copy();
     quotes.prepend(...before);
     quotes.append(...after);
     cards = [...before, ...cards, ...after];
     for (const a of quotes.getAnimations({ subtree: true })) if (a.animationName) a.startTime = 0; // ленты в копиях идут одинаково
-  }
-  const center = (c) => c.offsetLeft + c.offsetWidth / 2 - quotes.clientWidth / 2;
-  const current = () => cards.reduce((best, c, i) => Math.abs(center(c) - quotes.scrollLeft) < Math.abs(center(cards[best]) - quotes.scrollLeft) ? i : best, 0);
-  const mark = () => {
-    const on = current() % size;
-    const step = cards[1].offsetLeft - cards[0].offsetLeft;
-    cards.forEach((c, i) => {
-      c.classList.toggle('on', i % size === on);
-      if (!motion) return;
-      const d = Math.max(-2, Math.min(2, (center(c) - quotes.scrollLeft) / step)); // 0 — в центре, ±1 — соседние
-      c.style.setProperty('--d', d.toFixed(4));
-      c.style.setProperty('--m', Math.abs(d).toFixed(4));
-      c.style.zIndex = Math.abs(d) < .5 ? 2 : 1;
+
+    let spots, step, pos, shown;
+    const measure = () => {
+      const at = step ? (pos - spots[0]) / step : size + 1;
+      spots = cards.map(middle);
+      step = spots[1] - spots[0];
+      pos = spots[0] + at * step;
+    };
+    const draw = () => {
+      quotes.scrollLeft = pos;
+      shown = quotes.scrollLeft; // браузер округляет прокрутку, доли пикселя добавляем сдвигом карточек
+      quotes.style.setProperty('--r', `${(shown - pos).toFixed(3)}px`);
+      const on = Math.round((pos - spots[0]) / step) % size;
+      cards.forEach((c, i) => {
+        const d = Math.max(-2, Math.min(2, (spots[i] - pos) / step)); // 0 — в центре, ±1 — соседние
+        c.style.setProperty('--d', d.toFixed(4));
+        c.style.setProperty('--m', Math.abs(d).toFixed(4));
+        c.style.zIndex = Math.abs(d) < .5 ? 2 : 1;
+        c.classList.toggle('on', i % size === on);
+      });
+    };
+    measure();
+    draw();
+
+    let visible = false, frame = 0, last = 0, speed = 0, wait = 0, held = false, mouse = null, checked = 0, glide = null;
+    const light = () => { // горит карточка под мышью вместе со своими копиями
+      const c = mouse && document.elementFromPoint(mouse.x, mouse.y)?.closest('.quote');
+      const i = c ? cards.indexOf(c) % size : -1;
+      cards.forEach((x, k) => x.classList.toggle('lit', k % size === i));
+    };
+    const turn = (now) => {
+      const dt = Math.min(50, Math.max(0, now - last));
+      last = now;
+      frame = visible ? requestAnimationFrame(turn) : 0;
+      if (now - checked > 100) { checked = now; light(); }
+      if (held || now < wait) { speed = 0; return; }
+      if (glide) { // клик по карточке: плавно ставим её в центр
+        const t = Math.min(1, (now - glide.start) / 1100);
+        pos = glide.from + (glide.to - glide.from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+        if (t === 1) { glide = null; speed = 0; wait = now + 2500; }
+      } else {
+        const goal = quotes.matches(':focus-visible') ? 0 : step / 7000 * (mouse ? .3 : 1); // карточка за 7 секунд
+        speed += (goal - speed) * (1 - Math.exp(-dt / 500));
+        pos += speed * dt;
+        const round = step * size;
+        if (pos >= spots[size * 2]) pos -= round;
+        else if (pos < spots[size]) pos += round;
+      }
+      draw();
+    };
+    new IntersectionObserver(([x]) => {
+      visible = x.isIntersecting;
+      if (visible && !frame) { last = performance.now(); frame = requestAnimationFrame(turn); }
+    }).observe(quotes);
+
+    quotes.addEventListener('scroll', () => { // листают пальцем или тачпадом
+      if (Math.abs(quotes.scrollLeft - shown) < 2) return;
+      pos = quotes.scrollLeft;
+      glide = null;
+      wait = performance.now() + 700;
+      draw();
+    }, { passive: true });
+    quotes.addEventListener('touchstart', () => { held = true; glide = null; }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) quotes.addEventListener(type, () => { held = false; wait = performance.now() + 700; }, { passive: true });
+    for (const type of ['pointerover', 'pointermove']) quotes.addEventListener(type, (e) => { if (e.pointerType === 'mouse') mouse = { x: e.clientX, y: e.clientY }; });
+    quotes.addEventListener('pointerleave', () => { mouse = null; });
+    quotes.addEventListener('click', (e) => {
+      const c = e.target.closest('.quote');
+      if (c) { wait = 0; glide = { from: pos, to: spots[cards.indexOf(c)], start: performance.now() }; }
     });
-  };
-
-  let gliding = 0;
-  const rewind = () => { // незаметно возвращаемся с копии на такую же карточку в середине
-    const i = current();
-    if (cards.length > size && (i < size || i >= size * 2)) quotes.scrollLeft += center(cards[size + i % size]) - center(cards[i]);
-    mark();
-  };
-  const glide = (index, time = 1500) => {
-    cancelAnimationFrame(gliding);
-    const from = quotes.scrollLeft, to = center(cards[index]), start = performance.now();
-    if (!motion) { quotes.scrollLeft = to; return; }
-    const step = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / time));
-      quotes.scrollLeft = from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-      mark();
-      gliding = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    gliding = requestAnimationFrame(step);
-  };
-
-  quotes.scrollLeft = center(cards[cards.length > size ? size + 1 : 1]);
-  mark();
-  quotes.addEventListener('scroll', mark, { passive: true });
-  quotes.addEventListener('click', (e) => {
-    const c = e.target.closest('.quote');
-    if (c) glide(cards.indexOf(c));
-  });
-
-  if (motion) {
-    let visible = false, next = 0, touched = 0, moved = 0;
-    quotes.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') moved = performance.now(); });
-    quotes.addEventListener('pointerleave', () => { moved = 0; });
-    new IntersectionObserver(([x]) => { visible = x.isIntersecting; next = performance.now() + 1200; }, { threshold: .4 }).observe(quotes);
-    const stop = () => { // человек листает сам
-      touched = performance.now();
-      cancelAnimationFrame(gliding);
-      gliding = 0;
-      settle();
-    };
-    // после ручного листания ближайшая карточка сама встаёт в центр
-    let held = false, timer = 0;
-    const settle = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (gliding || held || Math.abs(center(cards[current()]) - quotes.scrollLeft) < 2) return;
-        rewind();
-        glide(current(), 600);
-      }, 160);
-    };
-    quotes.addEventListener('scroll', () => { if (!gliding) settle(); }, { passive: true });
-    quotes.addEventListener('touchstart', () => { held = true; }, { passive: true });
-    for (const type of ['touchend', 'touchcancel']) quotes.addEventListener(type, () => { held = false; settle(); }, { passive: true });
-    addEventListener('resize', settle);
-    for (const type of ['touchstart', 'touchmove', 'wheel']) quotes.addEventListener(type, (e) => { if (type !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
-    setInterval(() => {
-      const now = performance.now();
-      if (gliding || !visible || document.hidden) return;
-      if ((moved && now - moved < 7000) || quotes.matches(':focus-visible') || (touched && now - touched < 6000)) { next = Math.max(next, now + 1200); return; }
-      if (now < next) return;
-      rewind();
-      glide(current() + 1);
-      next = now + 1500 + 3200;
-    }, 200);
+    addEventListener('resize', () => { measure(); draw(); });
+    document.fonts.ready.then(() => { measure(); draw(); });
   }
 }
 
@@ -192,13 +195,9 @@ if (motion) {
   }, { passive: true });
 
   // Роботы выезжают вслед за прокруткой и прячутся при прокрутке назад; как именно — в styles.css
-  const robots = $$('.portrait, .attend-img, .mission > img, .vision > img').map((el) => ({ el, p: null }));
-  const pin = document.querySelector('.intro-pin');
+  const robots = $$('.portrait, .mission > img, .vision > img').map((el) => ({ el, p: null }));
   const progress = (el) => {
-    if (el.matches('.portrait')) { // первый экран стоит на месте, пока робот выезжает; потом страница едет дальше
-      const path = pin.offsetHeight - pin.firstElementChild.offsetHeight + innerHeight * .5;
-      return Math.min(1, Math.max(0, scrollY / path));
-    }
+    if (el.matches('.portrait')) return Math.min(1, Math.max(0, scrollY / (innerHeight * (innerWidth < 1100 ? .8 : 1.22)))); // на компьютере около 11 движений колеса
     let top = 0; // без учёта сдвига самой анимации
     for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
     if (top < scrollY + innerHeight * 2) el.loading = 'eager';

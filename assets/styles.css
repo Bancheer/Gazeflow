@@ -134,7 +134,10 @@ main>.ptitle{height:calc(272*var(--u));padding:calc(92*var(--u)) calc(27*var(--u
 
 /* главная */
 .intro{height:calc(1560*var(--u))}
-.portrait{position:absolute;left:0;top:calc(241*var(--u));width:calc(551*var(--u));height:calc(1393*var(--u))}
+/* робот держится на экране, пока страница листается: sticky внутри дорожки; всё, что ниже первого блока, обрезает .robot */
+.robot{--top:calc(241*var(--u));--h:calc(1393*var(--u));--stay:calc(700*var(--u));position:absolute;left:0;top:0;width:calc(640*var(--u));height:calc(var(--top) + var(--h));overflow:clip;pointer-events:none}
+.robot-track{position:absolute;left:0;top:var(--top);height:var(--h)}
+.portrait{position:sticky;top:calc(80*var(--u));width:calc(551*var(--u));height:var(--h)}
 .hero{position:relative;height:calc(701*var(--u));padding:calc(92*var(--u)) calc(27*var(--u)) 0}
 .hero h1{font-size:calc(136*var(--u))}
 .hero h1 span{display:block}
@@ -243,7 +246,7 @@ details[open] .toggle>:first-child,details:not([open]) .toggle>:last-child{visib
 .ticket-name .cap{padding-right:calc(32*var(--u))}.ticket-name .arr{margin-right:calc(32*var(--u))}
 /* карточки: разгораются за .8s, гаснут медленнее */
 .ev,.ticket,.stat,.news-card,.quote{--glow:1.3s cubic-bezier(.3,0,.3,1)}
-.ev:hover,.ticket:hover,.stat:hover,.news-card:hover,.quote:hover{--glow:.8s cubic-bezier(.3,0,.3,1)}
+.ev:hover,.ticket:hover,.stat:hover,.news-card:hover,.quote:is(:hover,.lit){--glow:.8s cubic-bezier(.3,0,.3,1)}
 :is(.ev,.ticket) .btn{transition:background var(--glow),border-color var(--glow),color var(--glow),transform .2s}
 :is(.ev,.ticket) .btn .swap>*{transition:opacity var(--glow)}
 :is(.ev,.ticket) .btn:hover{--glow:.35s ease}
@@ -374,12 +377,12 @@ main>.ev-day .ev-list{display:grid;gap:calc(40*var(--u));padding:0 calc(27*var(-
 .quote p:not(.role){position:absolute;left:calc(22*var(--u));top:calc(154*var(--u));width:calc(590*var(--u));line-height:calc(25*var(--u))}
 .quote .ribbon{left:auto;right:0;transition:background var(--glow),color var(--glow)}.quote h3{transition:color var(--glow)}
 .ring{scroll-snap-type:none}
-.ring .quote{transform:perspective(1600px) translate(calc(var(--d)*-14%),calc(var(--m)*calc(59*var(--u)))) rotateY(calc(var(--d)*-34deg)) scale(calc(1 - var(--m)*.12));transition:border-color var(--glow),box-shadow var(--glow)}
+.ring .quote{transform:perspective(1600px) translate(calc(var(--d)*-14% + var(--r,0px)),calc(var(--m)*calc(59*var(--u)))) rotateY(calc(var(--d)*-34deg)) scale(calc(1 - var(--m)*.12));transition:border-color var(--glow),box-shadow var(--glow)}
 @media (hover:hover){
-  .quote.on:not(:hover) .ribbon{background:#262626;color:inherit}
-  .quote:hover{border-color:var(--green);box-shadow:0 0 calc(40*var(--u)) #8fff0030}
-  .quote:hover .ribbon{background:var(--green);color:var(--bg)}
-  .quote:hover h3{color:var(--green)}
+  .quote.on:not(:hover,.lit) .ribbon{background:#262626;color:inherit}
+  .quote:is(:hover,.lit){border-color:var(--green);box-shadow:0 0 calc(40*var(--u)) #8fff0030}
+  .quote:is(:hover,.lit) .ribbon{background:var(--green);color:var(--bg)}
+  .quote:is(:hover,.lit) h3{color:var(--green)}
 }
 
 /* спикеры */
@@ -533,8 +536,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   /* роботы появляются вслед за прокруткой: --p меняет main.js, 0 — спрятан, 1 — на месте */
   .js .portrait{--p:0}
   .portrait{translate:calc((var(--p,1) - 1)*var(--out,68%))}
-  .js .intro-pin::after{content:"";display:block;height:72vh}.intro{position:sticky;top:0}
-  .attend-img{translate:calc((1 - var(--p,1))*105%);rotate:calc((1 - var(--p,1))*14deg);transform-origin:50% 100%}
+  .robot-track{height:calc(var(--h) + var(--stay))}
   .mission>img{translate:calc((var(--p,1) - 1)*100%);clip-path:inset(0 0 0 calc((1 - var(--p,1))*100%))}
   .vision>img{translate:calc((1 - var(--p,1))*100%);clip-path:inset(0 calc((1 - var(--p,1))*100%) 0 0)}
 }
@@ -581,7 +583,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .items p{width:auto}
 
   .intro{height:calc(1323*var(--u))}
-  .portrait{--out:49%;left:calc(-90*var(--u));top:calc(190*var(--u));width:calc(475*var(--u));height:calc(1200*var(--u))}
+  .robot{--top:calc(190*var(--u));--h:calc(1200*var(--u));--stay:calc(200*var(--u))}.portrait{--out:49%;margin-left:calc(-90*var(--u));width:calc(475*var(--u))}
   .hero{height:calc(562*var(--u));padding:calc(79*var(--u)) calc(24*var(--u)) 0}
   .hero h1{font-size:calc(75*var(--u));text-align:right}.hero h1 span+span{margin:calc(3*var(--u)) 0 0}
   .hero p{width:calc(523*var(--u));margin:calc(22*var(--u)) 0 0 calc(197*var(--u))}
@@ -739,7 +741,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .items{gap:calc(58*var(--u))}.items h3{font-size:calc(25.6*var(--u));line-height:1.14}.items .arr{margin-top:0}.items p{margin-top:calc(17*var(--u))}
   .mini,.about-top .mini{flex-direction:column;gap:calc(30*var(--u))}
   .intro{height:calc(1280*var(--u))}
-  .portrait{--out:30%;left:calc(-139*var(--u));top:calc(372*var(--u));width:calc(358*var(--u));height:calc(905*var(--u))}
+  .robot{--top:calc(372*var(--u));--h:calc(905*var(--u));--stay:calc(120*var(--u));width:calc(300*var(--u))}.portrait{--out:30%;margin-left:calc(-139*var(--u));width:calc(358*var(--u))}
   .hero{height:calc(665*var(--u));padding:calc(57*var(--u)) calc(16*var(--u)) 0}
   .hero h1{font-size:calc(47*var(--u));text-align:left;line-height:.851}
   .hero h1 span:first-child{width:calc(260*var(--u))}
