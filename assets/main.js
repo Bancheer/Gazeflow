@@ -2,6 +2,8 @@
 const CONTACT_EMAIL = 'event@gatherflow.com';
 
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+let show; // наблюдатель, который показывает блоки при прокрутке
 
 // Мобильное меню
 const menu = document.querySelector('.menu');
@@ -9,17 +11,51 @@ document.querySelector('.burger').addEventListener('click', () => menu.showModal
 menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('.menu-close')) menu.close(); });
 matchMedia('(min-width: 640px)').addEventListener('change', () => menu.close());
 
+// Лишние карточки гаснут, остальные плавно переезжают на новые места
+let lastRun = 0;
+async function regroup(box, cards, fits) {
+  const apply = () => { for (const c of cards) c.hidden = !fits(c); };
+  if (!motion) return apply();
+  const run = ++lastRun;
+  const id = 'filter';
+  const movers = $$('[data-cat], .day-t', box);
+  for (const m of movers) { show.unobserve(m); m.style.opacity = ''; }
+
+  const leaving = cards.filter((c) => !c.hidden && !fits(c));
+  await Promise.all(leaving.map((c) => c.animate({ opacity: 0 }, { id, duration: 160, fill: 'forwards' }).finished.catch(() => {})));
+  if (run !== lastRun) return; // за это время нажали другой фильтр
+
+  const place = (el) => {
+    const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    return { x: a.left - b.left, y: a.top - b.top, opacity: getComputedStyle(el).opacity };
+  };
+  const before = movers.map((m) => (m.hidden ? null : place(m)));
+  const height = box.offsetHeight;
+  for (const el of [box, ...movers]) for (const a of el.getAnimations()) if (a.id === id) a.cancel();
+  apply();
+  const after = movers.map((m) => (m.hidden ? null : place(m)));
+  const options = { id, duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' };
+  box.animate([{ height: `${height}px`, overflow: 'clip' }, { height: `${box.offsetHeight}px`, overflow: 'clip' }], options);
+  movers.forEach((m, i) => {
+    const from = before[i], to = after[i];
+    if (!to) return;
+    m.animate([from ? { opacity: from.opacity, transform: `translate(${from.x - to.x}px,${from.y - to.y}px)` } : { opacity: 0, transform: 'scale(.96)' },
+      { opacity: 1, transform: 'none' }], options);
+  });
+}
+
 // Фильтры расписания и блога; повторный клик сбрасывает
 for (const group of $$('.filters')) {
   const buttons = $$('button', group);
-  const cards = $$('[data-filterable] [data-cat]');
+  const box = document.querySelector('[data-filterable]');
+  const cards = $$('[data-cat]', box);
   group.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     const off = b.getAttribute('aria-pressed') === 'true' || b.dataset.filter === 'all';
     const f = off ? 'all' : b.dataset.filter;
     for (const x of buttons) x.setAttribute('aria-pressed', String(x.dataset.filter === f));
-    for (const c of cards) c.hidden = f !== 'all' && !c.dataset.cat.split(' ').includes(f);
+    regroup(box, cards, (c) => f === 'all' || c.dataset.cat.split(' ').includes(f));
   });
 }
 
@@ -66,7 +102,7 @@ for (const form of $$('[data-form]')) {
 }
 
 // Анимации. При системной настройке «уменьшить движение» ничего не запускается
-if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+if (motion) {
   // Голова на первом экране следует за курсором
   const portrait = document.querySelector('.portrait');
   if (portrait && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => {
@@ -75,7 +111,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
   }, { passive: true });
 
   // Блоки ниже первого экрана появляются при прокрутке
-  const show = new IntersectionObserver((entries) => {
+  show = new IntersectionObserver((entries) => {
     entries.filter((x) => x.isIntersecting).forEach(({ target }, i) => {
       show.unobserve(target);
       target.style.opacity = '';

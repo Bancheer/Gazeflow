@@ -370,7 +370,7 @@ const checkout = pageTitle('Buy ticket', 'This is a demo checkout for a concept 
     <div class="pay"><p class="total">Total <b>$${prices.Standard}</b></p>${btn('Get demo ticket', '', { ico: 'ticket' })}</div>
     <p class="form-note" role="status"></p>
   </form>
-  <div class="pass"><canvas width="720" height="1120" role="img"></canvas><button class="btn line pass-save" type="button" hidden>Download PNG</button></div>
+  <div class="pass"><div class="stage"><div class="sheet"><canvas width="720" height="1120" role="img"></canvas><i class="shine" aria-hidden="true"></i></div></div><button class="btn line pass-save" type="button" hidden>Download PNG</button></div>
 </section>`;
 
 const main = (file, title, description, body, mail = true) => ({ file, title, description, body, mail });

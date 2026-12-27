@@ -3,6 +3,9 @@ const form = document.querySelector('.checkout-form');
 const canvas = document.querySelector('.pass canvas');
 const save = document.querySelector('.pass-save');
 const note = form.querySelector('.form-note');
+const stage = document.querySelector('.stage');
+const sheet = document.querySelector('.sheet');
+const animated = matchMedia('(prefers-reduced-motion: no-preference)').matches;
 const ctx = canvas.getContext('2d');
 const qty = form.elements.qty;
 let number = '';
@@ -69,13 +72,41 @@ function draw() {
   canvas.setAttribute('aria-label', `Demo ticket: ${o.tier}, admits ${o.count}, total $${o.total}${number ? `, number ${number}` : ', preview'}`);
 }
 
+// Готовый билет выезжает рывками из зелёной щели, как из принтера
+let printing;
+function printTicket(delay) {
+  printing?.cancel();
+  stage.classList.add('printing');
+  const steps = [[0, -102], [.2, -76], [.27, -76], [.48, -47], [.55, -47], [.78, -14], [.85, -14], [1, 0]];
+  const run = sheet.animate(steps.map(([offset, y]) => ({ offset, transform: `translateY(${y}%)`, easing: 'ease-in-out' })), { duration: 1700, delay, fill: 'backwards' });
+  printing = run;
+  run.onfinish = run.oncancel = () => { if (printing === run) { printing = null; stage.classList.remove('printing'); } };
+}
+
+// Билет наклоняется за курсором, по нему движется блик
+if (animated) {
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const box = stage.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    stage.classList.add('tilt');
+    for (const [k, v] of [['--rx', x * 2 - 1], ['--ry', y * 2 - 1], ['--gx', `${x * 100}%`], ['--gy', `${y * 100}%`]]) stage.style.setProperty(k, v);
+  });
+  stage.addEventListener('pointerleave', () => {
+    stage.classList.remove('tilt');
+    stage.style.setProperty('--rx', 0);
+    stage.style.setProperty('--ry', 0);
+  });
+}
+
 form.addEventListener('click', (e) => {
   const step = e.target.closest('[data-step]');
   if (!step) return;
   qty.value = Math.min(10, Math.max(1, order().count + Number(step.dataset.step)));
   reset();
 });
-const reset = () => { number = ''; save.hidden = true; note.textContent = ''; draw(); };
+const reset = () => { printing?.cancel(); number = ''; save.hidden = true; note.textContent = ''; draw(); };
 form.addEventListener('input', reset);
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -84,7 +115,9 @@ form.addEventListener('submit', (e) => {
   draw();
   save.hidden = false;
   note.textContent = 'Your demo ticket is ready. No payment was taken.';
-  if (matchMedia('(max-width: 1099.98px)').matches) canvas.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const narrow = matchMedia('(max-width: 1099.98px)').matches;
+  if (animated) printTicket(narrow ? 500 : 0); // на телефоне сначала прокручиваем к билету
+  if (narrow) stage.scrollIntoView({ block: 'start', behavior: animated ? 'smooth' : 'auto' });
 });
 save.addEventListener('click', () => {
   canvas.toBlob((blob) => {
