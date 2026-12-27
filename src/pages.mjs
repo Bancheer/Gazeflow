@@ -21,8 +21,8 @@ const ribbon = (tag, cls = '') =>
 const slug = (s) => encodeURIComponent(s);
 
 /* ---------- общие блоки ---------- */
-const nav = [['index', 'Home'], ['events', 'Events'], ['schedule', 'Schedule'], ['about', 'About'], ['tickets', 'Tickets']];
-const footNav = [['index', 'Home'], ['about', 'About'], ['services', 'Services'], ['blog', 'Blog'], ['events', 'Events'], ['tickets', 'Tickets'], ['speakers', 'Speakers'], ['schedule', 'Schedule']];
+const nav = [['index', 'Home'], ['events', 'Events'], ['schedule', 'Schedule'], ['about', 'About'], ['tickets', 'Tickets'], ['contact', 'Contact']];
+const footNav = [['index', 'Home'], ['about', 'About'], ['services', 'Services'], ['blog', 'Blog'], ['events', 'Events'], ['tickets', 'Tickets'], ['speakers', 'Speakers'], ['schedule', 'Schedule'], ['contact', 'Contact']];
 const links = (list, cur) => list.map(([f, t]) =>
   `<a href="${f}.html"${f === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('');
 
@@ -37,7 +37,7 @@ const header = (cur) => `
 const menu = (cur) => `
 <dialog class="menu" aria-label="Menu">
   <button class="menu-close" type="button" aria-label="Close menu">×</button>
-  <nav aria-label="Mobile">${links(footNav, cur)}<a href="contact.html"${cur === 'contact' ? ' aria-current="page"' : ''}>Contact</a></nav>
+  <nav aria-label="Mobile">${links(footNav, cur)}</nav>
 </dialog>`;
 
 const social = [['youtube', 'https://www.youtube.com/'], ['instagram', 'https://www.instagram.com/'], ['twitter', 'https://x.com/'], ['facebook', 'https://www.facebook.com/'], ['linkedin', 'https://www.linkedin.com/']];
@@ -130,11 +130,38 @@ const pricing = (word, prices) => `
   </article>`).join('')}
 </section>`;
 
+/* ---------- статьи: заголовок карточки → страница article-*.html ---------- */
+const articles = [
+  { file: 'article-social-media', img: 1, tag: '#events', title: 'Using Social Media To Increase In Conference',
+    lead: 'Social media works best for a conference when it starts long before the doors open and keeps going after they close.',
+    parts: [
+      ['Start before the program is final', 'Announce the date, the city and the main theme first. Early followers become the audience for every later update: speakers, sessions and ticket releases.'],
+      ['Give speakers something to share', 'Prepare a short text, a portrait card and a link for each speaker. A personal post from a speaker usually feels more relevant to their audience than a post from the event account.'],
+      ['Use one hashtag', 'Pick a short hashtag, check that nobody else is using it, and show it on badges, slides and screens. It keeps photos, questions and feedback in one place.'],
+      ['Keep the conversation going', 'Publish recordings, quotes and photos in the weeks after the event. This is also the best moment to open the waiting list for the next one.'],
+    ] },
+  { file: 'article-business-conference', img: 2, tag: '#conference', title: 'Professionally Support Business Conference',
+    lead: 'Guests rarely notice good support, but they always notice when it is missing. Here is what to settle in advance.',
+    parts: [
+      ['Agree on one goal', 'Decide what the conference is for: new contacts, training or a product launch. The format, the length of the breaks and the seating plan all follow from that decision.'],
+      ['Plan the day by the minute', 'Write a run sheet with a time, a place and a responsible person for every step. Add spare time after the longest sessions, because they are the ones that run over.'],
+      ['Rehearse the technical part', 'Test microphones, slides and connection in the real room with the real files. Keep a backup laptop and a printed copy of the schedule at the desk.'],
+      ['Collect feedback on the spot', 'Ask two or three short questions before people leave. Answers given the same day are more precise than a long survey sent a week later.'],
+    ] },
+  { file: 'article-digital-portfolio', img: 2, tag: '#news', title: 'How to create a creative online digital portfolio',
+    lead: 'A portfolio is not an archive. It is a short, clear answer to one question: what is it like to work with you?',
+    parts: [
+      ['Choose fewer projects', 'Show the work you want to do more of. A few projects with a clear story say more than a long gallery without explanations.'],
+      ['Explain your part', 'For each project describe the task, what exactly you did and what came out of it. If you worked in a team, name your own role.'],
+      ['Make the site part of the work', 'Speed, mobile layout and small interactions are seen before any text is read. Treat the portfolio itself as one of the projects.'],
+      ['Make contact easy', 'Put an e-mail or a form where it is visible from every page, and say what kind of work you are open to.'],
+    ] },
+];
 const newsCard = (n, tag, title, { text = '', cat = '' } = {}) => `
 <article class="news-card"${cat ? ` data-cat="${cat}"` : ''}>
   <div class="news-img"><img src="assets/img/blog-${n}.webp" alt="" loading="lazy" width="1234" height="1234">${ribbon(tag, 'a')}${ribbon(tag, 'b')}</div>
   ${text ? '<p class="by">Jeff Robins <span>(Artist Engineering)</span></p>' : ''}
-  <div class="news-t"><h3 class="cap">${title}</h3>${arr}</div>
+  <div class="news-t"><h3 class="cap"><a class="card-link" href="${articles.find((a) => a.title === title).file}.html">${title}</a></h3>${arr}</div>
   ${text ? `<p class="news-text">${text}</p><p class="meta"><span>June 22, 2023</span><span>7 min read</span></p>` : ''}
 </article>`;
 const post = (n) => n % 2
@@ -296,6 +323,17 @@ const blog = pageTitle('Blog', 'Find an exciting compilation of upcoming events 
   + divider('Latest Blogs', { cls: 'd-long d-blog', sub: filters(['all', 'conference', 'events', 'marketing'], 'all') })
   + `<div class="news-grid blog-all" data-filterable>${[3, 4, 5, 6, 7, 8].map(post).join('')}</div>`;
 
+const articlePage = (a) => `
+<article class="article">
+  <a class="back" href="blog.html">← All articles</a>
+  <h1>${a.title}</h1>
+  <p class="meta"><span>Jeff Robins</span><span>June 22, 2023</span></p>
+  <div class="news-img"><img src="assets/img/blog-${a.img}.webp" alt="" width="1234" height="1234">${ribbon(a.tag, 'a')}${ribbon(a.tag, 'b')}</div>
+  <div class="article-text"><p class="lead">${a.lead}</p>${a.parts.map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('')}</div>
+</article>
+${divider('Read next', { cls: 'd-next' })}
+<div class="news-grid blog-all">${articles.filter((x) => x !== a).map((x, i) => newsCard(x.img === a.img ? 5 : x.img + (i && x.img === 2 && a.img === 1 ? 2 : 0), x.tag, x.title, { text: x.lead })).join('')}</div>`;
+
 const field = (name, label, ph, attrs = '') => `<input name="${name}" aria-label="${label}" placeholder="${ph}" ${attrs}>`;
 const contact = pageTitle('Contact', 'Whether you have a question about event services, cost value, or other information please contact us using the form and the other information on this page.', 'contact')
   + divider('Get In Touch <br>With Our Team', { cls: 'd-contact', sub: '<p class="touch-p">We appreciate your interest and are thrilled to provide you with the necessary information to get in touch with us.</p>' })
@@ -328,6 +366,7 @@ export const pages = [
   main('blog', 'Blog — GazeFlow', 'News and articles about events and conferences.', blog),
   main('contact', 'Contact — GazeFlow', 'Get in touch with the GazeFlow team.', contact),
   main('tickets', 'Event Tickets — GazeFlow', 'Ticket options and prices.', tickets),
+  ...articles.map((a) => ({ ...main(a.file, `${a.title} — GazeFlow`, a.lead, articlePage(a)), nav: 'blog' })),
 ];
 export const layout = (p) => `<!doctype html>
 <html lang="en">
@@ -343,10 +382,10 @@ export const layout = (p) => `<!doctype html>
 <script src="assets/main.js" defer></script>
 </head>
 <body>
-<div class="page page-${p.file}">${header(p.file)}
+<div class="page page-${p.nav ? 'article' : p.file}">${header(p.nav ?? p.file)}
 <main>${p.body}
-${p.mail ? newsletter : ''}</main>${footer(p.file)}
-</div>${menu(p.file)}
+${p.mail ? newsletter : ''}</main>${footer(p.nav ?? p.file)}
+</div>${menu(p.nav ?? p.file)}
 </body>
 </html>
 `;

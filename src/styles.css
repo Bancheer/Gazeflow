@@ -74,7 +74,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;font-stretch:91%;text-transf
 .foot-logo{display:flex;align-items:flex-start;justify-content:space-between}
 .foot-logo img:first-child{width:12.7%}.foot-logo img:last-child{width:83.55%;margin-top:.72%}
 .social{display:flex;justify-content:center;gap:10u;margin-top:15u}
-.foot-nav{display:flex;justify-content:center;gap:100u;padding:24u 0}
+.foot-nav{display:flex;justify-content:center;gap:84u;padding:24u 0}
 .foot-nav [aria-current]{color:var(--green)}
 
 /* рассылка */
@@ -389,6 +389,22 @@ main .faq+.booked{margin-top:243u}
 .d-blog{margin-bottom:83u}
 .blog-all{margin:0 0 61u}
 
+.news-card{position:relative}
+.card-link::after{content:"";position:absolute;inset:0;z-index:1}
+.news-img>img{transition:transform .5s}
+@media (hover:hover){.news-card:hover .card-link,.back:hover{color:var(--green)}.news-card:hover .news-img>img{transform:scale(1.04)}}
+
+/* статья */
+.article{position:relative;display:grid;grid-template-columns:617u 1fr;column-gap:73u;padding:64u 53u 130u 78u}
+.article>.back,.article>h1,.article>.meta{grid-column:1/-1}
+.back{justify-self:start;color:var(--muted);font-weight:500;padding:6u 0}
+.article h1{max-width:1200u;margin-top:30u;font-size:84u;line-height:.95;text-wrap:balance}
+.article>.meta{gap:40u;margin:30u 0 50u}
+.article-text h2{margin:38u 0 12u;font-size:30u;line-height:1.05}
+.article-text p{max-width:600u}
+.article-text .lead{font-size:24u;line-height:1.35;font-weight:500}
+.d-next{margin-bottom:71u}
+
 /* контакты */
 .d-contact h2{line-height:.92}.d-contact .bar{margin-left:-133u}
 .ask{position:relative;width:1056u;height:496u;margin:254u 0 0 192u;font:800 38u/1 var(--display);font-stretch:91%;text-transform:uppercase}
@@ -420,7 +436,7 @@ main .faq+.booked{margin-top:243u}
 @media (max-width:1099.98px){
   .page>*{--u:calc(100cqw / 768)}
   main{background-position:172u 0,384u 0,596u 0}
-  .header{padding:0 24u}.nav{margin-right:28u}
+  .header{padding:0 24u}.nav{margin-right:20u;gap:16u}
   .foot-brand{height:165u;padding:16u 24u 0}.social{margin-top:22u}
   .foot-nav{justify-content:space-between;gap:0;padding:21u 24u}
   main>.mail{height:610u;padding:307u 24u 0}
@@ -547,6 +563,7 @@ main .faq+.booked{margin-top:243u}
   .blog-top{margin-bottom:100u}
   .d-blog{margin-bottom:90u}
 
+  .article{display:block;padding:50u 24u 110u}.article h1{font-size:62u}.article-text{margin-top:44u}.article .news-img{width:617u}
   .touch-p{width:500u}.d-contact{height:auto}
   .ask{width:720u;height:584u;margin:114u 24u 0;font-size:38u}
   .a1{font-size:78u}.ask [data-area=name]{left:497u;top:18u;width:223u}
@@ -568,7 +585,7 @@ main .faq+.booked{margin-top:243u}
   .register{height:28u;padding:0 8u 0 11u}
   .btn{width:326u}
   .foot-brand{height:108u;padding:18u 16u 0}.social{margin-top:14u}
-  .foot-nav{display:grid;grid-template:repeat(4,auto)/174u 1fr;grid-auto-flow:column;gap:24u 0;padding:18u 16u}
+  .foot-nav{display:grid;grid-template:repeat(5,auto)/174u 1fr;grid-auto-flow:column;gap:24u 0;padding:18u 16u}
   main>.mail{padding:328u 5u 0;height:610u}
   .mail-head{left:95u}
   .slice{font-size:33.5u;padding-left:11u}.slice.top{height:17u}.slice.bottom{height:16u}.slice.bottom .cap{margin-top:-6u}
@@ -720,6 +737,7 @@ main .faq+.booked{margin-top:243u}
   .more-img{width:384u;height:480u;right:-60u;bottom:0;object-fit:contain}
   .more+.booked{margin-top:150u}
 
+  .article{padding:30u 16u 90u}.article h1{margin-top:22u;font-size:38u}.article>.meta{justify-content:flex-start;gap:24u;margin:22u 0 32u}.article .news-img{width:auto;height:400u}.article-text .lead{font-size:20u}.article-text h2{font-size:25u}
   .ask{display:block;width:auto;height:auto;margin:90u 16u 0;font-size:42u}
   .ask>*{position:static}
   .ask input[name]{display:block;width:100%;height:34u;margin:14u 0 22u;font-size:16px}
