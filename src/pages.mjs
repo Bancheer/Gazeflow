@@ -18,7 +18,6 @@ const item = (title, text = '', tag = 'h3') =>
 const loop = (html, n = 8) => `<div class="run">${Array(n).fill(html).join('')}</div>`;
 const ribbon = (tag, cls = '') =>
   `<div class="ribbon ${cls}" aria-hidden="true">${loop(`<span>${tag}</span>`, 12)}</div>`;
-const slug = (s) => encodeURIComponent(s);
 
 /* ---------- общие блоки ---------- */
 const nav = [['index', 'Home'], ['events', 'Events'], ['schedule', 'Schedule'], ['about', 'About'], ['tickets', 'Tickets'], ['contact', 'Contact']];
@@ -45,7 +44,7 @@ const newsletter = `
 <section class="mail" aria-labelledby="mail-title">
   <img class="mail-head" src="assets/img/head.webp" alt="" loading="lazy">
   <p class="slice top" aria-hidden="true"><span class="cap">Don't miss a thing!</span></p>
-  <form class="mail-form" data-form="Newsletter">
+  <form class="mail-form" data-form="Newsletter"><span hidden><input name="website" tabindex="-1" autocomplete="off"></span>
     <h2 class="cap" id="mail-title">Sign up to our newsletter</h2>
     <div class="mail-field">
       <input type="email" name="email" required autocomplete="email" placeholder="Enter your e-mail" aria-label="E-mail">
@@ -117,16 +116,17 @@ const speakers = `
   </div>
 </section>`;
 
-const pricing = (word, prices) => `
+const prices = { Basic: 100, Standard: 120, Premium: 140 };
+const pricing = (word) => `
 <section class="pricing${word === 'Policies' ? ' policies' : ''}">
   <h2><span class="outline cap">Explore</span> <span class="price-h"><span class="cap">${word}</span> <span class="hl"><span class="cap">Pricing</span></span></span></h2>
-  ${['Basic', 'Standard', 'Premium'].map((n, i) => `
+  ${Object.keys(prices).map((n, i) => `
   <article class="ticket${i === 1 ? ' hot' : ''}" aria-label="${n} ticket">
     <div class="ticket-name" aria-hidden="true">${loop(`<span class="cap">${n} Ticket</span>${arr}`, 10)}</div>
     <ul class="perks"><li><b>01.</b> One catered lunch</li><li><b>02.</b> Afternoon snacks</li><li><b>03.</b> Fun swag</li><li><b>04.</b> Entrance Afterparty</li></ul>
-    <p class="price cap">$${prices[i]}</p>
+    <p class="price cap">$${prices[n]}</p>
     ${i === 1 ? '<p class="popular cap">most popular</p>' : ''}
-    ${btn('Buy ticket', `contact.html?want=${slug(n + ' ticket')}`, { line: i !== 1, ico: 'ticket' })}
+    ${btn('Buy ticket', `checkout.html?ticket=${n.toLowerCase()}`, { line: i !== 1, ico: 'ticket' })}
   </article>`).join('')}
 </section>`;
 
@@ -231,7 +231,7 @@ ${speakers}
   <h2><span class="cap">The</span> <span class="hl"><span class="cap">futures</span></span></h2>
   <ul class="items">${item('Visionary Speaker', 'We have gathered some of the most influential and forward-thinking individuals to share their ideas.')}${item('Worldwide Events', 'Consider enrolling in a university, college, or vocational school to pursue a degree or in a field of interest.')}${item('Help Find Your Tribe', 'Many events have dedicated hashtags or social media groups where attendees can connect the event.')}</ul>
 </section>
-${pricing('Event', [60, 90, 120])}
+${pricing('Event')}
 <section class="home-news">
   <h2><span class="cap">Latest</span> <span class="hl"><span class="cap">news</span></span></h2>
   <div class="news-grid">${newsCard(1, '#conference', 'Professionally Support Business Conference')}${newsCard(2, '#news', 'How to create a creative online digital portfolio')}</div>
@@ -292,7 +292,7 @@ const about = `
 <section class="testi">${divider('Testimonials')}
   <div class="quotes" tabindex="0" role="region" aria-label="Testimonials">${quote(...sarah, 'Events')}${quote(...sarah, 'Speakers', 'on')}${quote('John Smith', 'CEO of Elite Corp', 'Our experience working with EventFlow as our event agency was absolutely fantastic. Jane Johnson and her team went above and beyond to ensure that our event was a resounding success. From initial planning stages to the execution on the day, they displayed exceptional professionalism and attention to detail.', 'Talks')}</div>
 </section>
-${speakers}${pricing('Policies', [100, 120, 140])}`;
+${speakers}${pricing('Policies')}`;
 
 const speakersPage = pageTitle('Event Speakers', 'Speakers have been carefully selected to share their knowledge, insights, and experiences, offering valuable perspectives on various topics.', 'speakers')
   + [people.one, people.main, people.three].map((l, k) => `
@@ -338,7 +338,7 @@ const field = (name, label, ph, attrs = '') => `<input name="${name}" aria-label
 const contact = pageTitle('Contact', 'Whether you have a question about event services, cost value, or other information please contact us using the form and the other information on this page.', 'contact')
   + divider('Get In Touch <br>With Our Team', { cls: 'd-contact', sub: '<p class="touch-p">We appreciate your interest and are thrilled to provide you with the necessary information to get in touch with us.</p>' })
   + `
-<form class="ask" data-form="Request">
+<form class="ask" data-form="Request"><span hidden><input name="website" tabindex="-1" autocomplete="off"></span>
   <span class="cap a1">My name is</span>${field('name', 'Your name', 'Your name', 'required autocomplete="name" data-area="name"')}<span class="cap a2">and i</span>
   <span class="cap a3">want a</span>${field('topic', 'What you need', 'help, become a speaker etc.', 'required data-area="topic"')}<span class="cap a4">that need help.</span>
   <span class="cap a5">You can reach me at</span>
@@ -353,7 +353,25 @@ const contact = pageTitle('Contact', 'Whether you have a question about event se
 </section>${faq}`;
 
 const tickets = pageTitle('Event Tickets', 'Event tickets are passes or documents that grant individuals entry to a specific event based on booking.', 'tickets')
-  + divider('Policies Pricing', { cls: 'd-long' }) + pricing('Policies', [100, 120, 140]) + faq;
+  + divider('Policies Pricing', { cls: 'd-long' }) + pricing('Policies') + faq;
+
+const checkout = pageTitle('Buy ticket', 'This is a demo checkout for a concept project. No payment is taken and the ticket is not valid for entry.', 'tickets') + `
+<section class="checkout">
+  <form class="checkout-form">
+    <fieldset><legend class="cap">1. Choose a ticket</legend>
+      <div class="tiers">${Object.entries(prices).map(([n, v]) => `<label class="tier"><input type="radio" name="ticket" value="${n}" data-price="${v}"${n === 'Standard' ? ' checked' : ''}><span class="cap">${n}</span><b class="cap">$${v}</b></label>`).join('')}</div>
+    </fieldset>
+    <fieldset><legend class="cap">2. Quantity</legend>
+      <div class="qty"><button type="button" data-step="-1" aria-label="Fewer tickets">−</button><input name="qty" type="number" min="1" max="10" value="1" required aria-label="Number of tickets"><button type="button" data-step="1" aria-label="More tickets">+</button></div>
+    </fieldset>
+    <fieldset><legend class="cap">3. Your name</legend>
+      <input class="guest" name="name" required maxlength="40" autocomplete="name" placeholder="Name on the ticket" aria-label="Name on the ticket">
+    </fieldset>
+    <div class="pay"><p class="total">Total <b>$${prices.Standard}</b></p>${btn('Get demo ticket', '', { ico: 'ticket' })}</div>
+    <p class="form-note" role="status"></p>
+  </form>
+  <div class="pass"><canvas width="720" height="1120" role="img"></canvas><button class="btn line pass-save" type="button" hidden>Download PNG</button></div>
+</section>`;
 
 const main = (file, title, description, body, mail = true) => ({ file, title, description, body, mail });
 export const pages = [
@@ -366,6 +384,7 @@ export const pages = [
   main('blog', 'Blog — GazeFlow', 'News and articles about events and conferences.', blog),
   main('contact', 'Contact — GazeFlow', 'Get in touch with the GazeFlow team.', contact),
   main('tickets', 'Event Tickets — GazeFlow', 'Ticket options and prices.', tickets),
+  { ...main('checkout', 'Demo checkout — GazeFlow', 'Demo ticket purchase. No payment is taken.', checkout), nav: 'tickets', scripts: ['qrcode', 'checkout'] },
   ...articles.map((a) => ({ ...main(a.file, `${a.title} — GazeFlow`, a.lead, articlePage(a)), nav: 'blog' })),
 ];
 export const layout = (p) => `<!doctype html>
@@ -379,10 +398,10 @@ export const layout = (p) => `<!doctype html>
 <link rel="icon" href="assets/icons/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
-<script src="assets/main.js" defer></script>
+${['main', ...(p.scripts ?? [])].map((n) => `<script src="assets/${n}.js" defer></script>`).join('')}
 </head>
 <body>
-<div class="page page-${p.nav ? 'article' : p.file}">${header(p.nav ?? p.file)}
+<div class="page page-${p.file}">${header(p.nav ?? p.file)}
 <main>${p.body}
 ${p.mail ? newsletter : ''}</main>${footer(p.nav ?? p.file)}
 </div>${menu(p.nav ?? p.file)}

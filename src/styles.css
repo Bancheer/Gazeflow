@@ -423,6 +423,48 @@ main .faq+.booked{margin-top:243u}
 .reach img{position:absolute;left:-72u;top:-250u;width:620u;height:772u;mix-blend-mode:lighten}
 .reach p{text-transform:uppercase;margin-top:17u}
 
+/* демо-покупка */
+.checkout{display:grid;grid-template-columns:1fr 480u;gap:100u;align-items:start;padding:120u 78u 100u}
+.checkout fieldset{min-width:0;margin:0 0 56u;padding:0;border:0}
+.checkout legend{margin-bottom:26u;padding:0;font:800 30u/1 var(--display);font-stretch:91%;text-transform:uppercase}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16u}
+.tier{position:relative;display:grid;gap:24u;padding:28u 22u;border:1px solid #555;border-radius:7u;background:var(--panel);font:800 26u/1 var(--display);font-stretch:91%;text-transform:uppercase;cursor:pointer}
+.tier b{font-size:46u}
+.tier input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tier:has(:checked){background:var(--green);border-color:var(--green);color:var(--bg)}
+.tier:has(:focus-visible){outline:2px solid var(--fg);outline-offset:3px}
+.qty{display:flex;width:max-content;border:1px solid #555;border-radius:7u}
+.qty>*{width:64u;min-width:44px;height:60u;min-height:44px;text-align:center;font:700 26u/1 var(--display)}
+.qty button{color:var(--green)}
+.qty input{appearance:textfield;border-inline:1px solid #555}
+.qty input::-webkit-inner-spin-button{appearance:none}
+.guest{width:100%;height:60u;min-height:44px;border-bottom:1px solid #777;font-size:22u;font-size:max(16px,22u)}
+.guest::placeholder{color:#8a8a8a;opacity:1}
+.pay{display:flex;align-items:center;justify-content:space-between;gap:20u}
+.total{font-size:24u}.total b{margin-left:10u;font:800 56u/1 var(--display);font-stretch:91%}
+.pay .btn{width:370u}
+.checkout .form-note{margin-top:22u;color:var(--green)}
+.pass{display:grid;justify-items:center;gap:24u}
+.pass canvas{width:100%;height:auto;border-radius:10u;scroll-margin-top:20px}
+
+/* движение */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .header{view-transition-name:header}
+  .hero h1 span,.ptitle h1,.about-top h1 span,.article h1{animation:line .9s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero h1 span+span,.about-top h1 span+span{animation-delay:.13s}
+  .about-top h1 span+span+span{animation-delay:.26s}
+  .hero p,.hero-btns{animation:fade .8s .35s backwards}
+  .hero-btns{animation-delay:.5s}
+  .portrait{transform:perspective(1200px) scale(1.05) translate(calc(var(--mx,0)*9u),calc(var(--my,0)*9u)) rotateY(calc(var(--mx,0)*3deg));transition:transform .5s ease-out}
+}
+@keyframes line{from{transform:translateY(120%);clip-path:inset(-20% -5% 100% -5%)}to{transform:none;clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}}
+::view-transition-old(root){animation:vt-out .18s ease-in both}
+::view-transition-new(root){animation:vt-in .35s ease-out both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+
 /* билеты */
 .d-long+.pricing{padding-top:207u;padding-bottom:230u}
 .about-top~.pricing{padding-bottom:0}
@@ -564,6 +606,7 @@ main .faq+.booked{margin-top:243u}
   .d-blog{margin-bottom:90u}
 
   .article{display:block;padding:50u 24u 110u}.article h1{font-size:62u}.article-text{margin-top:44u}.article .news-img{width:617u}
+  .checkout{grid-template-columns:1fr;gap:70u;padding:20u 24u 100u}.pass{width:480u;justify-self:center}
   .touch-p{width:500u}.d-contact{height:auto}
   .ask{width:720u;height:584u;margin:114u 24u 0;font-size:38u}
   .a1{font-size:78u}.ask [data-area=name]{left:497u;top:18u;width:223u}
@@ -738,6 +781,9 @@ main .faq+.booked{margin-top:243u}
   .more+.booked{margin-top:150u}
 
   .article{padding:30u 16u 90u}.article h1{margin-top:22u;font-size:38u}.article>.meta{justify-content:flex-start;gap:24u;margin:22u 0 32u}.article .news-img{width:auto;height:400u}.article-text .lead{font-size:20u}.article-text h2{font-size:25u}
+  .checkout{padding:0 16u 70u}.checkout legend{font-size:24u;margin-bottom:20u}.checkout fieldset{margin-bottom:44u}.pass{width:100%}
+  .tiers{grid-template-columns:1fr;gap:10u}.tier{display:flex;justify-content:space-between;align-items:center;padding:20u 18u;font-size:22u}.tier b{font-size:30u}
+  .pay{display:block}.pay .btn{width:328u;margin-top:26u}
   .ask{display:block;width:auto;height:auto;margin:90u 16u 0;font-size:42u}
   .ask>*{position:static}
   .ask input[name]{display:block;width:100%;height:34u;margin:14u 0 22u;font-size:16px}

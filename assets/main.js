@@ -1,6 +1,4 @@
-// Куда отправлять формы. Пока пусто, открывается письмо на CONTACT_EMAIL.
-// Укажите адрес, принимающий POST с JSON (Formspree, свой API и т. п.).
-const FORM_ENDPOINT = '';
+// Запасной вариант, если сервер недоступен: форма открывает готовое письмо на этот адрес.
 const CONTACT_EMAIL = 'event@gatherflow.com';
 
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -39,30 +37,74 @@ if (quotes) {
   for (const c of cards) c.addEventListener('click', () => quotes.scrollTo({ left: center(c), behavior: 'smooth' }));
 }
 
-// Формы
-const want = new URLSearchParams(location.search).get('want');
-const topic = document.querySelector('[name="topic"]');
-if (want && topic) topic.value = want;
-
+// Формы: заявка уходит в api/send.mjs, а оттуда в Telegram
+function openMail(name, data) {
+  const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(body)}`;
+}
 for (const form of $$('[data-form]')) {
   const note = form.querySelector('.form-note');
+  const button = form.querySelector('[type=submit]');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    if (!FORM_ENDPOINT) {
-      const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
-      location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.dataset.form)}&body=${encodeURIComponent(body)}`;
-      note.textContent = 'Your e-mail app should open with a ready message. Please press send there.';
-      return;
-    }
+    const name = form.dataset.form;
+    const byMail = () => { openMail(name, data); note.textContent = 'Your e-mail app should open with a ready message. Please press send there.'; };
+    if (location.protocol === 'file:') return byMail();
     note.textContent = 'Sending…';
+    button.disabled = true;
     try {
-      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ form: form.dataset.form, ...data }) });
+      const res = await fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: name, ...data }) });
+      if ([404, 405, 503].includes(res.status)) return byMail(); // на хостинге нет функции или не настроен бот
       if (!res.ok) throw new Error(res.status);
       form.reset();
       note.textContent = 'Thank you! We have received your message.';
     } catch {
       note.textContent = `Could not send. Please try again or write to ${CONTACT_EMAIL}.`;
-    }
+    } finally { button.disabled = false; }
   });
+}
+
+// Анимации. При системной настройке «уменьшить движение» ничего не запускается
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  // Голова на первом экране следует за курсором
+  const portrait = document.querySelector('.portrait');
+  if (portrait && matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => {
+    portrait.style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+    portrait.style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+  }, { passive: true });
+
+  // Блоки ниже первого экрана появляются при прокрутке
+  const show = new IntersectionObserver((entries) => {
+    entries.filter((x) => x.isIntersecting).forEach(({ target }, i) => {
+      show.unobserve(target);
+      target.style.opacity = '';
+      target.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 700, delay: Math.min(i, 5) * 80, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+    });
+  }, { rootMargin: '0px 0px -6% 0px' });
+  for (const el of $$('main section h2, .item, .names li, .slot, .ticket, .news-card, .ev, .stat, .sp-photo, .agency-c > p, .faq details, .divider')) {
+    if (el.closest('.mail, .divider h2') || el.getBoundingClientRect().top < innerHeight) continue;
+    el.style.opacity = 0;
+    show.observe(el);
+  }
+
+  // Счётчики
+  const count = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      count.unobserve(target);
+      const node = target.lastChild;
+      const final = node.data;
+      const end = Number(final.replace(/\D/g, ''));
+      const start = performance.now();
+      target.style.minWidth = `${target.offsetWidth}px`; // соседние цифры не прыгают
+      requestAnimationFrame(function tick(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 1600));
+        node.data = t < 1 ? final.replace(/[\d,]+/, Math.round(end * (1 - (1 - t) ** 3)).toLocaleString('en-US')) : final;
+        if (t < 1) requestAnimationFrame(tick); else target.style.minWidth = '';
+      });
+    }
+  }, { threshold: .6 });
+  for (const el of $$('.stats b, .stat b')) count.observe(el);
 }
