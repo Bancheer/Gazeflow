@@ -241,11 +241,24 @@ details[open] .toggle>:first-child,details:not([open]) .toggle>:last-child{visib
 .ticket-name{height:59u;overflow:hidden;background:#262626;font:800 30u/1 var(--display);font-stretch:91%;text-transform:uppercase}
 .ticket-name .run{height:100%;margin-left:-14u}
 .ticket-name .cap{padding-right:32u}.ticket-name .arr{margin-right:32u}
-.hot .ticket-name{background:var(--green);color:var(--bg)}.hot .arr{color:var(--bg)}
+/* тариф горит при наведении; на сенсорных экранах всегда горит самый популярный */
+.ticket{transition:border-color .3s,box-shadow .3s}.ticket-name{transition:background .3s,color .3s}.ticket-name .arr{transition:color .3s}
+@media (hover:hover){
+  .ticket:hover{border-color:var(--green);box-shadow:0 0 44u #8fff0030}
+  .ticket:hover .ticket-name{background:var(--green);color:var(--bg)}.ticket:hover .arr{color:var(--bg)}
+  .ticket:hover .btn.line{background:var(--green);color:var(--bg)}
+  .ticket:hover .btn.line .swap>:first-child{opacity:0}.ticket:hover .btn.line .swap>:last-child{opacity:1}
+  .ticket .btn.line:hover{background:var(--fg);border-color:var(--fg)}
+}
+@media (hover:none){
+  .hot{border-color:var(--green);box-shadow:0 0 44u #8fff0030}
+  .hot .ticket-name{background:var(--green);color:var(--bg)}.hot .arr{color:var(--bg)}
+  .hot .btn.line{background:var(--green);color:var(--bg)}
+  .hot .btn.line .swap>:first-child{opacity:0}.hot .btn.line .swap>:last-child{opacity:1}
+}
 .perks{display:grid;grid-template-columns:331u 340u;gap:36u 0;padding:38u 23u;font-size:24u;line-height:34u}
 .price{position:absolute;right:23u;top:90u;font:800 61u/1 var(--display);font-stretch:91%}
 .ticket .btn{position:absolute;right:23u;bottom:31u;width:261u}
-.hot .btn{font-weight:500}
 .popular{position:absolute;right:353u;top:187u;color:var(--green);font:700 24u/1 var(--display);font-stretch:91%;text-transform:uppercase}
 
 .home-news{padding-bottom:290u}
@@ -318,6 +331,13 @@ main>.ev-day .ev-list{display:grid;gap:40u;padding:0 27u}
 .stat.on .ribbon,.quote.on .ribbon{background:var(--green)}
 .stat b{position:absolute;left:74u;top:80u;font:900 96u/1 var(--display);font-stretch:91%}
 .stat i{color:var(--green);font-style:normal}
+.stat{transition:border-color .3s,box-shadow .3s}.stat .ribbon{transition:background .3s,color .3s}
+@media (hover:hover){
+  .stat.on:not(:hover){border-color:#262626}
+  .stat.on:not(:hover) .ribbon{background:#262626;color:inherit}
+  .stat:hover{border-color:var(--green);box-shadow:0 0 44u #8fff0030}
+  .stat:hover .ribbon{background:var(--green);color:var(--bg)}
+}
 
 .agency{overflow:hidden;padding-bottom:142u}
 .agency-row{font-size:113u}
@@ -407,7 +427,14 @@ main .faq+.booked{margin-top:243u}
 
 .news-card{position:relative}
 .card-link::after{content:"";position:absolute;inset:0;z-index:1}
-.news-img>img{transition:transform .5s}
+.news-img>img{transition:transform .5s,opacity .4s}
+.news-img>.tint{position:absolute;inset:0;opacity:0}
+.home-news .news-img{transition:border-color .3s,box-shadow .3s}.home-news .ribbon{transition:background .3s,color .3s}
+@media (hover:hover){
+  .home-news .news-card:hover .news-img{border-color:var(--green);box-shadow:0 0 44u #8fff0038}
+  .home-news .news-card:hover .ribbon{background:var(--green);color:var(--bg)}
+  .home-news .news-card:hover .tint{opacity:1}
+}
 @media (hover:hover){.news-card:hover .card-link,.back:hover{color:var(--green)}.news-card:hover .news-img>img{transform:scale(1.04)}}
 
 /* статья */

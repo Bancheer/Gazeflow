@@ -126,7 +126,7 @@ const pricing = (word) => `
     <ul class="perks"><li><b>01.</b> One catered lunch</li><li><b>02.</b> Afternoon snacks</li><li><b>03.</b> Fun swag</li><li><b>04.</b> Entrance Afterparty</li></ul>
     <p class="price cap">$${prices[n]}</p>
     ${i === 1 ? '<p class="popular cap">most popular</p>' : ''}
-    ${btn('Buy ticket', `checkout.html?ticket=${n.toLowerCase()}`, { line: i !== 1, ico: 'ticket' })}
+    ${btn('Buy ticket', `checkout.html?ticket=${n.toLowerCase()}`, { line: true, ico: 'ticket' })}
   </article>`).join('')}
 </section>`;
 
@@ -157,9 +157,9 @@ const articles = [
       ['Make contact easy', 'Put an e-mail or a form where it is visible from every page, and say what kind of work you are open to.'],
     ] },
 ];
-const newsCard = (n, tag, title, { text = '', cat = '' } = {}) => `
+const newsCard = (n, tag, title, { text = '', cat = '', color = false } = {}) => `
 <article class="news-card"${cat ? ` data-cat="${cat}"` : ''}>
-  <div class="news-img"><img src="assets/img/blog-${n}.webp" alt="" loading="lazy" width="1234" height="1234">${ribbon(tag, 'a')}${ribbon(tag, 'b')}</div>
+  <div class="news-img"><img src="assets/img/blog-${n}.webp" alt="" loading="lazy" width="1234" height="1234">${color ? `<img class="tint" src="assets/img/blog-${n}-color.webp" alt="" loading="lazy" width="1234" height="1234">` : ''}${ribbon(tag, 'a')}${ribbon(tag, 'b')}</div>
   ${text ? '<p class="by">Jeff Robins <span>(Artist Engineering)</span></p>' : ''}
   <div class="news-t"><h3 class="cap"><a class="card-link" href="${articles.find((a) => a.title === title).file}.html">${title}</a></h3>${arr}</div>
   ${text ? `<p class="news-text">${text}</p><p class="meta"><span>June 22, 2023</span><span>7 min read</span></p>` : ''}
@@ -234,7 +234,7 @@ ${speakers}
 ${pricing('Event')}
 <section class="home-news">
   <h2><span class="cap">Latest</span> <span class="hl"><span class="cap">news</span></span></h2>
-  <div class="news-grid">${newsCard(1, '#conference', 'Professionally Support Business Conference')}${newsCard(2, '#news', 'How to create a creative online digital portfolio')}</div>
+  <div class="news-grid">${newsCard(1, '#conference', 'Professionally Support Business Conference', { color: true })}${newsCard(2, '#news', 'How to create a creative online digital portfolio', { color: true })}</div>
 </section>`;
 
 const talks = ['Tech Talks: Exploring the Latest Trends and Technology', 'Leadership Excellence Conference: Inspiring Visionary Leaders', 'Sustainability Symposium: Creating a Greener Tomorrow'];
