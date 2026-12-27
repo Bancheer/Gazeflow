@@ -18,7 +18,7 @@ const order = () => {
 };
 
 function text(str, x, y, size, { color = '#f2f2f2', weight = 800, align = 'left', max } = {}) {
-  ctx.font = `${weight} ${size}px "Archivo Display"`;
+  ctx.font = `${weight} ${size}px "Archivo Display", Arial, sans-serif`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.fillText(str, x, y, max);
@@ -46,8 +46,8 @@ function draw() {
   ctx.fillRect(0, 0, 720, 130);
   text('GAZEFLOW', 44, 86, 58, { color: '#171717' });
   text('DEMO', 676, 82, 40, { color: '#171717', align: 'right' });
-  text(o.tier.toUpperCase(), 44, 244, 92);
-  text('TICKET', 676, 244, 40, { align: 'right', color: '#8fff00' });
+  text(o.tier.toUpperCase(), 44, 240, 74);
+  text('TICKET', 676, 240, 40, { align: 'right', color: '#8fff00' });
   [['GUEST', o.name || 'Your name', 44, 330, 632], ['DATE', '16–18 March, 2023', 44, 430, 330], ['PLACE', 'Texas, USA', 400, 430, 276],
     ['ADMITS', String(o.count), 44, 530, 330], ['TOTAL', `$${o.total}`, 400, 530, 276]].forEach(([label, value, x, y, max]) => {
     text(label, x, y, 20, { color: '#929292', weight: 500 });

@@ -449,7 +449,6 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
 
 /* движение */
 @media (prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
   .header{view-transition-name:header}
   .hero h1 span,.ptitle h1,.about-top h1 span,.article h1{animation:line .9s cubic-bezier(.2,.7,.2,1) backwards}
   .hero h1 span+span,.about-top h1 span+span{animation-delay:.13s}

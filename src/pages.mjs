@@ -397,6 +397,7 @@ export const layout = (p) => `<!doctype html>
 <meta name="theme-color" content="#171717">
 <link rel="icon" href="assets/icons/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <link rel="stylesheet" href="assets/styles.css">
 ${['main', ...(p.scripts ?? [])].map((n) => `<script src="assets/${n}.js" defer></script>`).join('')}
 </head>
