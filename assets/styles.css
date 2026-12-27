@@ -1,12 +1,12 @@
 /* Исходник стилей. Правьте этот файл и запускайте node build.mjs.
    calc(24*var(--u)) = 24px макета на холсте 1440 (десктоп), 768 (планшет) или 360 (телефон). */
-@font-face{font-family:"Archivo Display";src:url(fonts/archivo-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;size-adjust:93.4%;font-display:swap}
-@font-face{font-family:"Archivo Display";src:url(fonts/archivo-latin-standard-italic.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:italic;size-adjust:93.4%;font-display:swap}
+@font-face{font-family:"Archivo Display";src:url(fonts/archivo-display-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Archivo Display";src:url(fonts/archivo-display-italic.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap}
 @font-face{font-family:"Archivo";src:url(fonts/archivo-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:"Figtree";src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
 
 :root{--bg:#171717;--fg:#f2f2f2;--green:#8fff00;--muted:#929292;--panel:#1c1c1c;--line:#353535;
-  --display:"Paralucent","Archivo Display",sans-serif;--grot:"PP Right Grotesk","Archivo",sans-serif;--body:"Basis Grotesque Arabic Pro","Figtree",sans-serif;
+  --display:"Archivo Display",sans-serif;--grot:"Archivo",sans-serif;--body:"Figtree",sans-serif;
   color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
@@ -31,8 +31,9 @@ main>section,main>div{position:relative}
 .cap{display:block;text-box:trim-both cap alphabetic}
 @supports not (text-box:trim-both cap alphabetic){
   .cap::before,.cap::after{content:"";display:table}
-  .cap::before{margin-bottom:calc((.686em - 1lh)/2 - .005em)}
-  .cap::after{margin-top:calc((.686em - 1lh)/2 + .005em)}
+  .cap::before{margin-bottom:calc(var(--ct,.3285em) - .5lh)}
+  .cap::after{margin-top:calc(var(--cb,.312em) - .5lh)}
+  .compact.cap,.compact .cap,.g1 .cap{--ct:.352em;--cb:.334em}
 }
 h1,h2,h3{font-family:var(--display);font-weight:800;font-stretch:91%;text-transform:uppercase;line-height:.9;word-spacing:.05em}
 .compact{font-family:var(--grot);font-weight:500;font-stretch:68%;letter-spacing:-.07em;word-spacing:.04em;text-transform:uppercase;line-height:1}
