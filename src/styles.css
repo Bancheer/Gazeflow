@@ -373,6 +373,8 @@ main>.ev-day .ev-list{display:grid;gap:40u;padding:0 27u}
 .quote .role{margin-top:20u;color:var(--muted);font:800 18u/1 var(--display);font-size:max(13px,18u);font-stretch:91%;text-transform:uppercase}
 .quote p:not(.role){position:absolute;left:22u;top:154u;width:590u;line-height:25u}
 .quote .ribbon{left:auto;right:0;transition:background var(--glow),color var(--glow)}.quote h3{transition:color var(--glow)}
+.ring{scroll-snap-type:none}
+.ring .quote{transform:perspective(1600px) translate(calc(var(--d)*-14%),calc(var(--m)*59u)) rotateY(calc(var(--d)*-34deg)) scale(calc(1 - var(--m)*.12));transition:border-color var(--glow),box-shadow var(--glow)}
 @media (hover:hover){
   .quote.on:not(:hover) .ribbon{background:#262626;color:inherit}
   .quote:hover{border-color:var(--green);box-shadow:0 0 40u #8fff0030}
@@ -529,17 +531,12 @@ main .faq+.booked{margin-top:243u}
   .portrait{transform:perspective(1200px) scale(1.05) translate(calc(var(--mx,0)*9u),calc(var(--my,0)*9u)) rotateY(calc(var(--mx,0)*3deg));transition:transform .5s ease-out}
 
   /* роботы появляются вслед за прокруткой: --p меняет main.js, 0 — спрятан, 1 — на месте */
-  .js :is(.portrait,.about-img){--p:0}
-  .portrait{translate:calc((var(--p,1) - 1)*var(--out,72%))}
+  .js .portrait{--p:0}
+  .portrait{translate:calc((var(--p,1) - 1)*var(--out,68%))}
+  .js .intro-pin::after{content:"";display:block;height:72vh}.intro{position:sticky;top:0}
   .attend-img{translate:calc((1 - var(--p,1))*105%);rotate:calc((1 - var(--p,1))*14deg);transform-origin:50% 100%}
-  .js .about-img{clip-path:circle(0)} /* дальше форму спирали считает main.js */
   .mission>img{translate:calc((var(--p,1) - 1)*100%);clip-path:inset(0 0 0 calc((1 - var(--p,1))*100%))}
   .vision>img{translate:calc((1 - var(--p,1))*100%);clip-path:inset(0 calc((1 - var(--p,1))*100%) 0 0)}
-  .speak-img{mask:linear-gradient(90deg,#000 calc(var(--p,1)*100%),#0000 calc(var(--p,1)*100%)) 0 0/calc(100%/9) 100%;translate:calc((1 - var(--p,1))*60u)}
-  .more-img{translate:calc((1 - var(--p,1))*110%);rotate:calc((1 - var(--p,1))*100deg)}
-  .reach img{filter:brightness(var(--p,1)) saturate(var(--p,1));scale:calc(.8 + var(--p,1)*.2);transform-origin:50% 100%}
-  .mail-head{translate:0 calc((1 - var(--p,1))*100%)}
-  main>.mail{overflow-y:clip}
 }
 @keyframes line{from{transform:translateY(120%);clip-path:inset(-20% -5% 100% -5%)}to{transform:none;clip-path:inset(-20% -5% -20% -5%)}}
 @keyframes fade{from{opacity:0;transform:translateY(20px)}}
@@ -584,7 +581,7 @@ main .faq+.booked{margin-top:243u}
   .items p{width:auto}
 
   .intro{height:1323u}
-  .portrait{--out:53%;left:-90u;top:190u;width:475u;height:1200u}
+  .portrait{--out:49%;left:-90u;top:190u;width:475u;height:1200u}
   .hero{height:562u;padding:79u 24u 0}
   .hero h1{font-size:75u;text-align:right}.hero h1 span+span{margin:3u 0 0}
   .hero p{width:523u;margin:22u 0 0 197u}
@@ -742,7 +739,7 @@ main .faq+.booked{margin-top:243u}
   .items{gap:58u}.items h3{font-size:25.6u;line-height:1.14}.items .arr{margin-top:0}.items p{margin-top:17u}
   .mini,.about-top .mini{flex-direction:column;gap:30u}
   .intro{height:1280u}
-  .portrait{--out:34%;left:-139u;top:372u;width:358u;height:905u}
+  .portrait{--out:30%;left:-139u;top:372u;width:358u;height:905u}
   .hero{height:665u;padding:57u 16u 0}
   .hero h1{font-size:47u;text-align:left;line-height:.851}
   .hero h1 span:first-child{width:260u}

@@ -59,11 +59,13 @@ for (const group of $$('.filters')) {
   });
 }
 
-// Отзывы: карусель крутится сама по кругу и ждёт, пока на ней мышь, палец или фокус
+// Отзывы: объёмная карусель крутится сама по кругу и ждёт, пока на ней двигают мышь, листают пальцем или стоит фокус.
+// Если мышь просто оказалась сверху при прокрутке или давно не двигается, карусель не останавливается
 const quotes = document.querySelector('.quotes');
 if (quotes) {
   let cards = $$('.quote', quotes);
   const size = cards.length;
+  if (motion) quotes.classList.add('ring');
   if (motion) { // копии с обеих сторон, чтобы круг был без конца
     const copy = () => cards.map((c) => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); return d; });
     const before = copy(), after = copy();
@@ -74,23 +76,34 @@ if (quotes) {
   }
   const center = (c) => c.offsetLeft + c.offsetWidth / 2 - quotes.clientWidth / 2;
   const current = () => cards.reduce((best, c, i) => Math.abs(center(c) - quotes.scrollLeft) < Math.abs(center(cards[best]) - quotes.scrollLeft) ? i : best, 0);
-  const mark = () => { const on = current() % size; cards.forEach((c, i) => c.classList.toggle('on', i % size === on)); };
+  const mark = () => {
+    const on = current() % size;
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    cards.forEach((c, i) => {
+      c.classList.toggle('on', i % size === on);
+      if (!motion) return;
+      const d = Math.max(-2, Math.min(2, (center(c) - quotes.scrollLeft) / step)); // 0 — в центре, ±1 — соседние
+      c.style.setProperty('--d', d.toFixed(4));
+      c.style.setProperty('--m', Math.abs(d).toFixed(4));
+      c.style.zIndex = Math.abs(d) < .5 ? 2 : 1;
+    });
+  };
 
   let gliding = 0;
   const rewind = () => { // незаметно возвращаемся с копии на такую же карточку в середине
     const i = current();
     if (cards.length > size && (i < size || i >= size * 2)) quotes.scrollLeft += center(cards[size + i % size]) - center(cards[i]);
+    mark();
   };
-  const glide = (index) => {
+  const glide = (index, time = 1500) => {
     cancelAnimationFrame(gliding);
     const from = quotes.scrollLeft, to = center(cards[index]), start = performance.now();
     if (!motion) { quotes.scrollLeft = to; return; }
-    quotes.style.scrollSnapType = 'none';
     const step = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / 1500));
+      const t = Math.min(1, Math.max(0, (now - start) / time));
       quotes.scrollLeft = from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-      if (t < 1) gliding = requestAnimationFrame(step);
-      else { gliding = 0; quotes.style.scrollSnapType = ''; }
+      mark();
+      gliding = t < 1 ? requestAnimationFrame(step) : 0;
     };
     gliding = requestAnimationFrame(step);
   };
@@ -104,24 +117,39 @@ if (quotes) {
   });
 
   if (motion) {
-    const hover = matchMedia('(hover: hover)');
-    let visible = false, next = 0, touched = 0;
-    new IntersectionObserver(([x]) => { visible = x.isIntersecting; next = performance.now() + 2500; }, { threshold: .4 }).observe(quotes);
+    let visible = false, next = 0, touched = 0, moved = 0;
+    quotes.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') moved = performance.now(); });
+    quotes.addEventListener('pointerleave', () => { moved = 0; });
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; next = performance.now() + 1200; }, { threshold: .4 }).observe(quotes);
     const stop = () => { // человек листает сам
       touched = performance.now();
       cancelAnimationFrame(gliding);
       gliding = 0;
-      quotes.style.scrollSnapType = '';
+      settle();
     };
+    // после ручного листания ближайшая карточка сама встаёт в центр
+    let held = false, timer = 0;
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (gliding || held || Math.abs(center(cards[current()]) - quotes.scrollLeft) < 2) return;
+        rewind();
+        glide(current(), 600);
+      }, 160);
+    };
+    quotes.addEventListener('scroll', () => { if (!gliding) settle(); }, { passive: true });
+    quotes.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) quotes.addEventListener(type, () => { held = false; settle(); }, { passive: true });
+    addEventListener('resize', settle);
     for (const type of ['touchstart', 'touchmove', 'wheel']) quotes.addEventListener(type, (e) => { if (type !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
     setInterval(() => {
       const now = performance.now();
       if (gliding || !visible || document.hidden) return;
-      if ((hover.matches && quotes.matches(':hover')) || quotes.matches(':focus-visible') || (touched && now - touched < 6000)) { next = Math.max(next, now + 1200); return; }
+      if ((moved && now - moved < 7000) || quotes.matches(':focus-visible') || (touched && now - touched < 6000)) { next = Math.max(next, now + 1200); return; }
       if (now < next) return;
       rewind();
       glide(current() + 1);
-      next = now + 1500 + 4500;
+      next = now + 1500 + 3200;
     }, 200);
   }
 }
@@ -164,51 +192,34 @@ if (motion) {
   }, { passive: true });
 
   // Роботы выезжают вслед за прокруткой и прячутся при прокрутке назад; как именно — в styles.css
-  const robots = $$('.portrait, .about-img, .attend-img, .mission > img, .vision > img, .speak-img, .more-img, .reach img, .mail-head').map((el) => ({ el, p: null }));
+  const robots = $$('.portrait, .attend-img, .mission > img, .vision > img').map((el) => ({ el, p: null }));
+  const pin = document.querySelector('.intro-pin');
   const progress = (el) => {
+    if (el.matches('.portrait')) { // первый экран стоит на месте, пока робот выезжает; потом страница едет дальше
+      const path = pin.offsetHeight - pin.firstElementChild.offsetHeight + innerHeight * .5;
+      return Math.min(1, Math.max(0, scrollY / path));
+    }
     let top = 0; // без учёта сдвига самой анимации
     for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
     if (top < scrollY + innerHeight * 2) el.loading = 'eager';
     let start = top - innerHeight * .9;
     let end = start + innerHeight * .9;
-    if (start < 0) { start = 0; end = innerHeight * .65; } // картинка с первого экрана ждёт начала прокрутки
     end = Math.min(end, document.documentElement.scrollHeight - innerHeight);
     if (end <= start) return 1;
     const t = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
     return 1 - (1 - t) ** 1.25;
   };
-  // Картинка на About раскрывается закручивающейся спиралью: круг в центре растёт, от него расходятся завитки
-  const spiral = (el, p) => {
-    if (p >= 1) return 'none';
-    const w = el.offsetWidth, h = el.offsetHeight, cx = w * .46, cy = h * .42;
-    const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
-    const arms = 5, steps = 22;
-    const length = w * (.2 + .5 * p); // длина завитка
-    const core = w * .035 + (far - w * .035) * p ** 2.2; // уже открытый круг
-    const points = [];
-    const add = (r, a) => points.push(`${(cx + r * Math.cos(a)).toFixed(1)}px ${(cy + r * Math.sin(a)).toFixed(1)}px`);
-    for (let k = 0; k < arms; k++) {
-      const edge = (i, side) => {
-        const t = i / steps;
-        add(core + length * t, (k / arms + p * .55) * 2 * Math.PI + t * 2.6 + side * Math.PI / arms * (1 - t) ** 1.3);
-      };
-      for (let i = 0; i <= steps; i++) edge(i, -1);
-      for (let i = steps - 1; i >= 0; i--) edge(i, 1);
-    }
-    return `polygon(${points.join()})`;
-  };
   let frame = 0;
   let last = 0;
   const follow = (now) => {
-    const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 260); // плавно догоняем прокрутку
+    const dt = Math.min(50, Math.max(0, now - last));
     last = now;
     frame = 0;
     for (const r of robots) {
       const goal = progress(r.el);
       if (r.p === goal) continue;
-      r.p = r.p === null || Math.abs(goal - r.p) < .0008 ? goal : r.p + (goal - r.p) * k;
+      r.p = r.p === null || Math.abs(goal - r.p) < .0008 ? goal : r.p + (goal - r.p) * (1 - Math.exp(-dt / (r.el.matches('.portrait') ? 420 : 260))); // плавно догоняем прокрутку
       r.el.style.setProperty('--p', r.p.toFixed(4));
-      if (r.el.matches('.about-img')) r.el.style.clipPath = spiral(r.el, r.p);
       if (r.p !== goal && !frame) frame = requestAnimationFrame(follow);
     }
   };

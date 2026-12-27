@@ -193,7 +193,7 @@ const booked = `
 
 /* ---------- страницы ---------- */
 const home = `
-<div class="intro">
+<div class="intro-pin"><div class="intro">
   <img class="portrait" src="assets/img/hero.webp" alt="" fetchpriority="high">
   <section class="hero">
     <h1 class="cap"><span>Events, Meetups &amp;</span> <span>Conferences</span></h1>
@@ -206,7 +206,7 @@ const home = `
     <p>event management, and logistics services to brands across the globe.</p>
     <ul class="mini">${item('New people', 'Topics are most important to strive audience mind,')}${item('Great speakers', 'The right keynote speaker something special to your event.')}</ul>
   </section>
-</div>
+</div></div>
 <section class="home-schedule">
   <div class="sch-title"><h2><span class="cap">Event</span> <span class="cap">Schedules</span></h2>
   <p>Our event schedule features an impressive lineup of keynote speakers, thought-provoking panel discussions, interactive workshops, networking opportunities, and much more.</p></div>
