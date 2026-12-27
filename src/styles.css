@@ -281,10 +281,13 @@ main>.ev-day .ev-list{display:grid;gap:40u;padding:0 27u}
 .ev h3{max-width:560u;text-wrap:balance;margin:8u 0 5u;font:600 34u/1 var(--body);text-transform:none}
 .ev .btn{margin-top:46u}
 /* подсветка: первая карточка горит сама, при наведении свет переходит на другую */
+.ev:not(.on) .ev-img>img{filter:grayscale(1) brightness(.7)}
 .ev-img{transition:border-color .3s,box-shadow .3s}.ev-img .ribbon{transition:background .3s,color .3s}.ev h3{transition:color .3s}
 @media (hover:hover){
   .page-events:has(.ev:hover) .ev.on:not(:hover) .ev-img{border-color:#5d5d5d}
   .page-events:has(.ev:hover) .ev.on:not(:hover) .ribbon{background:var(--bg);color:inherit}
+  .page-events:has(.ev:hover) .ev.on:not(:hover) .ev-img>img{filter:grayscale(1) brightness(.7)}
+  .ev:hover .ev-img>img{filter:none}
   .ev:hover .ev-img{border-color:var(--green);box-shadow:0 0 44u #8fff0038}
   .ev:hover .ribbon{background:var(--green);color:var(--bg)}
   .ev:hover h3{color:var(--green)}
@@ -472,7 +475,7 @@ main .faq+.booked{margin-top:243u}
   .shine{transition:opacity .3s}.stage.tilt .shine{opacity:1}
   .btn{transition:background .2s,color .2s,transform .2s}.btn:active{transform:scale(.96)}
   .btn .swap,.news-t .arr,.explore .ic,.viewall .ic{transition:transform .25s}
-  .ev-img>img{transition:transform .5s}
+  .ev-img>img{transition:transform .5s,filter .4s}
   @media (hover:hover){
     .btn:hover .swap,.explore:hover .ic,.viewall:hover .ic{transform:translateX(5u)}
     .news-card:hover .news-t .arr{transform:translateX(9u)}
