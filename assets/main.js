@@ -117,24 +117,45 @@ if (motion) {
     for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
     if (top < scrollY + innerHeight * 2) el.loading = 'eager';
     let start = top - innerHeight * .9;
-    let end = start + innerHeight * .65;
-    if (start < 0) { start = 0; end = innerHeight * .45; } // картинка с первого экрана ждёт начала прокрутки
+    let end = start + innerHeight * .9;
+    if (start < 0) { start = 0; end = innerHeight * .65; } // картинка с первого экрана ждёт начала прокрутки
     end = Math.min(end, document.documentElement.scrollHeight - innerHeight);
     if (end <= start) return 1;
     const t = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
-    return 1 - (1 - t) ** 2;
+    return 1 - (1 - t) ** 1.25;
+  };
+  // Картинка на About раскрывается закручивающейся спиралью: круг в центре растёт, от него расходятся завитки
+  const spiral = (el, p) => {
+    if (p >= 1) return 'none';
+    const w = el.offsetWidth, h = el.offsetHeight, cx = w * .46, cy = h * .42;
+    const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+    const arms = 5, steps = 22;
+    const length = w * (.2 + .5 * p); // длина завитка
+    const core = w * .035 + (far - w * .035) * p ** 2.2; // уже открытый круг
+    const points = [];
+    const add = (r, a) => points.push(`${(cx + r * Math.cos(a)).toFixed(1)}px ${(cy + r * Math.sin(a)).toFixed(1)}px`);
+    for (let k = 0; k < arms; k++) {
+      const edge = (i, side) => {
+        const t = i / steps;
+        add(core + length * t, (k / arms + p * .55) * 2 * Math.PI + t * 2.6 + side * Math.PI / arms * (1 - t) ** 1.3);
+      };
+      for (let i = 0; i <= steps; i++) edge(i, -1);
+      for (let i = steps - 1; i >= 0; i--) edge(i, 1);
+    }
+    return `polygon(${points.join()})`;
   };
   let frame = 0;
   let last = 0;
   const follow = (now) => {
-    const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 110); // плавно догоняем прокрутку
+    const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 260); // плавно догоняем прокрутку
     last = now;
     frame = 0;
     for (const r of robots) {
       const goal = progress(r.el);
       if (r.p === goal) continue;
-      r.p = r.p === null || Math.abs(goal - r.p) < .002 ? goal : r.p + (goal - r.p) * k;
+      r.p = r.p === null || Math.abs(goal - r.p) < .0008 ? goal : r.p + (goal - r.p) * k;
       r.el.style.setProperty('--p', r.p.toFixed(4));
+      if (r.el.matches('.about-img')) r.el.style.clipPath = spiral(r.el, r.p);
       if (r.p !== goal && !frame) frame = requestAnimationFrame(follow);
     }
   };
@@ -150,7 +171,7 @@ if (motion) {
       show.unobserve(target);
       target.style.opacity = '';
       target.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 700, delay: Math.min(i, 5) * 80, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+        { duration: 1100, delay: Math.min(i, 5) * 90, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
     });
   }, { rootMargin: '0px 0px -6% 0px' });
   for (const el of $$('main section h2, .item, .names li, .slot, .ticket, .news-card, .ev, .stat, .sp-photo, .agency-c > p, .faq details, .divider')) {

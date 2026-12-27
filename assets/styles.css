@@ -47,7 +47,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;font-stretch:91%;text-transf
 .by{color:var(--fg)}.by span{color:var(--muted)}
 
 /* кнопки */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(16*var(--u));width:calc(326*var(--u));height:calc(67*var(--u));border-radius:calc(100*var(--u));background:var(--green);color:var(--bg);font:800 calc(24*var(--u))/1 var(--display);font-stretch:91%;word-spacing:.06em;text-transform:uppercase;white-space:nowrap;border:1px solid var(--green);transition:background .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(16*var(--u));width:calc(326*var(--u));height:calc(67*var(--u));border-radius:calc(100*var(--u));background:var(--green);color:var(--bg);font:800 calc(24*var(--u))/1 var(--display);font-stretch:91%;word-spacing:.06em;text-transform:uppercase;white-space:nowrap;border:1px solid var(--green);transition:background .2s,color .2s,transform .2s}
 .btn.line{background:none;color:var(--green);font-weight:500}
 .btn .swap{display:grid}.btn .swap>*{grid-area:1/1;transition:transform .25s}
 .btn.line .swap>:last-child{opacity:0}
@@ -241,8 +241,14 @@ details[open] .toggle>:first-child,details:not([open]) .toggle>:last-child{visib
 .ticket-name{height:calc(59*var(--u));overflow:hidden;background:#262626;font:800 calc(30*var(--u))/1 var(--display);font-stretch:91%;text-transform:uppercase}
 .ticket-name .run{height:100%;margin-left:calc(-14*var(--u))}
 .ticket-name .cap{padding-right:calc(32*var(--u))}.ticket-name .arr{margin-right:calc(32*var(--u))}
+/* карточки: разгораются за .8s, гаснут медленнее */
+.ev,.ticket,.stat,.news-card{--glow:1.3s cubic-bezier(.3,0,.3,1)}
+.ev:hover,.ticket:hover,.stat:hover,.news-card:hover{--glow:.8s cubic-bezier(.3,0,.3,1)}
+:is(.ev,.ticket) .btn{transition:background var(--glow),border-color var(--glow),color var(--glow),transform .2s}
+:is(.ev,.ticket) .btn .swap>*{transition:opacity var(--glow)}
+:is(.ev,.ticket) .btn:hover{--glow:.35s ease}
 /* тариф горит при наведении; на сенсорных экранах всегда горит самый популярный */
-.ticket{transition:border-color .3s,box-shadow .3s}.ticket-name{transition:background .3s,color .3s}.ticket-name .arr{transition:color .3s}
+.ticket{transition:border-color var(--glow),box-shadow var(--glow)}.ticket-name{transition:background var(--glow),color var(--glow)}
 @media (hover:hover){
   .ticket:hover{border-color:var(--green);box-shadow:0 0 calc(44*var(--u)) #8fff0030}
   .ticket:hover .ticket-name{background:var(--green);color:var(--bg)}.ticket:hover .arr{color:var(--bg)}
@@ -295,7 +301,7 @@ main>.ev-day .ev-list{display:grid;gap:calc(40*var(--u));padding:0 calc(27*var(-
 .ev .btn{margin-top:calc(46*var(--u))}
 /* подсветка: первая карточка горит сама, при наведении свет переходит на другую */
 .ev:not(.on) .ev-img>img{filter:grayscale(1) brightness(.7)}
-.ev-img{transition:border-color .3s,box-shadow .3s}.ev-img .ribbon{transition:background .3s,color .3s}.ev h3{transition:color .3s}
+.ev-img{transition:border-color var(--glow),box-shadow var(--glow)}.ev-img .ribbon{transition:background var(--glow),color var(--glow)}.ev h3{transition:color var(--glow)}
 @media (hover:hover){
   .page-events:has(.ev:hover) .ev.on:not(:hover) .ev-img{border-color:#5d5d5d}
   .page-events:has(.ev:hover) .ev.on:not(:hover) .ribbon{background:var(--bg);color:inherit}
@@ -331,7 +337,7 @@ main>.ev-day .ev-list{display:grid;gap:calc(40*var(--u));padding:0 calc(27*var(-
 .stat.on .ribbon,.quote.on .ribbon{background:var(--green)}
 .stat b{position:absolute;left:calc(74*var(--u));top:calc(80*var(--u));font:900 calc(96*var(--u))/1 var(--display);font-stretch:91%}
 .stat i{color:var(--green);font-style:normal}
-.stat{transition:border-color .3s,box-shadow .3s}.stat .ribbon{transition:background .3s,color .3s}
+.stat{transition:border-color var(--glow),box-shadow var(--glow)}.stat .ribbon{transition:background var(--glow),color var(--glow)}
 @media (hover:hover){
   .stat.on:not(:hover){border-color:#262626}
   .stat.on:not(:hover) .ribbon{background:#262626;color:inherit}
@@ -427,9 +433,9 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
 
 .news-card{position:relative}
 .card-link::after{content:"";position:absolute;inset:0;z-index:1}
-.news-img>img{transition:transform .5s,opacity .4s}
+.news-img>img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity var(--glow)}.card-link{transition:color var(--glow)}
 .news-img>.tint{position:absolute;inset:0;opacity:0}
-.home-news .news-img{transition:border-color .3s,box-shadow .3s}.home-news .ribbon{transition:background .3s,color .3s}
+.home-news .news-img{transition:border-color var(--glow),box-shadow var(--glow)}.home-news .ribbon{transition:background var(--glow),color var(--glow)}
 @media (hover:hover){
   .home-news .news-card:hover .news-img{border-color:var(--green);box-shadow:0 0 calc(44*var(--u)) #8fff0038}
   .home-news .news-card:hover .ribbon{background:var(--green);color:var(--bg)}
@@ -500,9 +506,9 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
 @media (prefers-reduced-motion:no-preference){
   .sheet{transform:rotateX(calc(var(--ry,0)*-9deg)) rotateY(calc(var(--rx,0)*9deg));transition:transform .25s ease-out}
   .shine{transition:opacity .3s}.stage.tilt .shine{opacity:1}
-  .btn{transition:background .2s,color .2s,transform .2s}.btn:active{transform:scale(.96)}
+  .btn:active{transform:scale(.96)}
   .btn .swap,.news-t .arr,.explore .ic,.viewall .ic{transition:transform .25s}
-  .ev-img>img{transition:transform .5s,filter .4s}
+  .ev-img>img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter var(--glow)}
   @media (hover:hover){
     .btn:hover .swap,.explore:hover .ic,.viewall:hover .ic{transform:translateX(calc(5*var(--u)))}
     .news-card:hover .news-t .arr{transform:translateX(calc(9*var(--u)))}
@@ -520,7 +526,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .js :is(.portrait,.about-img){--p:0}
   .portrait{translate:calc((var(--p,1) - 1)*var(--out,72%))}
   .attend-img{translate:calc((1 - var(--p,1))*105%);rotate:calc((1 - var(--p,1))*14deg);transform-origin:50% 100%}
-  .about-img{clip-path:circle(calc(12% + var(--p,1)*110%) at 46% 42%)}
+  .js .about-img{clip-path:circle(0)} /* дальше форму спирали считает main.js */
   .mission>img{translate:calc((var(--p,1) - 1)*100%);clip-path:inset(0 0 0 calc((1 - var(--p,1))*100%))}
   .vision>img{translate:calc((1 - var(--p,1))*100%);clip-path:inset(0 calc((1 - var(--p,1))*100%) 0 0)}
   .speak-img{mask:linear-gradient(90deg,#000 calc(var(--p,1)*100%),#0000 calc(var(--p,1)*100%)) 0 0/calc(100%/9) 100%;translate:calc((1 - var(--p,1))*calc(60*var(--u)))}
