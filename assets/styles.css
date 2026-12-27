@@ -242,8 +242,8 @@ details[open] .toggle>:first-child,details:not([open]) .toggle>:last-child{visib
 .ticket-name .run{height:100%;margin-left:calc(-14*var(--u))}
 .ticket-name .cap{padding-right:calc(32*var(--u))}.ticket-name .arr{margin-right:calc(32*var(--u))}
 /* карточки: разгораются за .8s, гаснут медленнее */
-.ev,.ticket,.stat,.news-card{--glow:1.3s cubic-bezier(.3,0,.3,1)}
-.ev:hover,.ticket:hover,.stat:hover,.news-card:hover{--glow:.8s cubic-bezier(.3,0,.3,1)}
+.ev,.ticket,.stat,.news-card,.quote{--glow:1.3s cubic-bezier(.3,0,.3,1)}
+.ev:hover,.ticket:hover,.stat:hover,.news-card:hover,.quote:hover{--glow:.8s cubic-bezier(.3,0,.3,1)}
 :is(.ev,.ticket) .btn{transition:background var(--glow),border-color var(--glow),color var(--glow),transform .2s}
 :is(.ev,.ticket) .btn .swap>*{transition:opacity var(--glow)}
 :is(.ev,.ticket) .btn:hover{--glow:.35s ease}
@@ -366,13 +366,19 @@ main>.ev-day .ev-list{display:grid;gap:calc(40*var(--u));padding:0 calc(27*var(-
 .vision{height:calc(789*var(--u));padding:calc(15*var(--u)) 0 0 calc(787*var(--u))}
 .vision>img{position:absolute;left:calc(235*var(--u));bottom:0;width:calc(485*var(--u));height:calc(1116*var(--u));mix-blend-mode:lighten}
 .testi{padding-bottom:calc(258*var(--u))}
-.quotes{position:relative;display:flex;gap:calc(28*var(--u));height:calc(360*var(--u));margin-top:calc(80*var(--u));padding:calc(4*var(--u)) calc(50% - calc(340*var(--u)));overflow:auto hidden;scrollbar-width:none;scroll-snap-type:x mandatory}
-.quote{position:relative;flex:none;width:calc(680*var(--u));height:calc(290*var(--u));padding:calc(28*var(--u)) calc(80*var(--u)) calc(20*var(--u)) calc(22*var(--u));border:1px solid #262626;border-radius:calc(5*var(--u));background:var(--panel);overflow:hidden;transform:translateY(calc(59*var(--u)));transition:transform .3s;scroll-snap-align:center;cursor:pointer}
+.quotes{position:relative;display:flex;gap:calc(28*var(--u));height:calc(440*var(--u));margin:calc(40*var(--u)) 0 calc(-40*var(--u));padding:calc(44*var(--u)) calc(50% - calc(340*var(--u)));overflow:auto hidden;scrollbar-width:none;scroll-snap-type:x mandatory}
+.quote{position:relative;flex:none;width:calc(680*var(--u));height:calc(290*var(--u));padding:calc(28*var(--u)) calc(80*var(--u)) calc(20*var(--u)) calc(22*var(--u));border:1px solid #262626;border-radius:calc(5*var(--u));background:var(--panel);overflow:hidden;transform:translateY(calc(59*var(--u)));transition:transform .9s cubic-bezier(.3,0,.2,1),border-color var(--glow),box-shadow var(--glow);scroll-snap-align:center;cursor:pointer}
 .quote.on{transform:none}
 .quote h3{font-size:calc(40*var(--u))}
 .quote .role{margin-top:calc(20*var(--u));color:var(--muted);font:800 calc(18*var(--u))/1 var(--display);font-size:max(13px,calc(18*var(--u)));font-stretch:91%;text-transform:uppercase}
 .quote p:not(.role){position:absolute;left:calc(22*var(--u));top:calc(154*var(--u));width:calc(590*var(--u));line-height:calc(25*var(--u))}
-.quote .ribbon{left:auto;right:0}
+.quote .ribbon{left:auto;right:0;transition:background var(--glow),color var(--glow)}.quote h3{transition:color var(--glow)}
+@media (hover:hover){
+  .quote.on:not(:hover) .ribbon{background:#262626;color:inherit}
+  .quote:hover{border-color:var(--green);box-shadow:0 0 calc(40*var(--u)) #8fff0030}
+  .quote:hover .ribbon{background:var(--green);color:var(--bg)}
+  .quote:hover h3{color:var(--green)}
+}
 
 /* спикеры */
 .sp-day{padding-bottom:calc(87*var(--u))}
@@ -829,7 +835,7 @@ main .faq+.booked{margin-top:calc(243*var(--u))}
   .vision{padding:0 0 0 calc(16*var(--u));margin-top:0}.vision .items,.vision p{padding-right:calc(16*var(--u))}
   .vision>img{width:calc(295*var(--u));height:calc(681*var(--u));margin:0 0 0 calc(49*var(--u))}
   .testi{padding-bottom:calc(160*var(--u))}
-  .quotes{height:calc(512*var(--u));margin-top:calc(48*var(--u));gap:calc(12*var(--u));padding:calc(4*var(--u)) calc(16*var(--u))}
+  .quotes{height:calc(512*var(--u));margin:calc(48*var(--u)) 0 0;gap:calc(12*var(--u));padding:calc(4*var(--u)) calc(16*var(--u))}
   .quote{width:calc(328*var(--u));height:calc(480*var(--u));padding:calc(26*var(--u)) calc(20*var(--u))}.quote.on{transform:none}.quote{transform:translateY(calc(28*var(--u)))}
   .quote h3{font-size:calc(30*var(--u))}.quote .role{margin-top:calc(10*var(--u))}.quote p:not(.role){top:calc(96*var(--u));left:calc(21*var(--u));width:calc(284*var(--u))}
   .quote .ribbon{top:auto;left:0;bottom:0;width:100%;height:calc(53*var(--u))}.quote .ribbon .run{flex-direction:row;width:max-content;height:100%;animation-name:run}

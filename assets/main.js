@@ -59,18 +59,71 @@ for (const group of $$('.filters')) {
   });
 }
 
-// Отзывы: активна карточка, ближайшая к центру
+// Отзывы: карусель крутится сама по кругу и ждёт, пока на ней мышь, палец или фокус
 const quotes = document.querySelector('.quotes');
 if (quotes) {
-  const cards = $$('.quote', quotes);
+  let cards = $$('.quote', quotes);
+  const size = cards.length;
+  if (motion) { // копии с обеих сторон, чтобы круг был без конца
+    const copy = () => cards.map((c) => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); return d; });
+    const before = copy(), after = copy();
+    quotes.prepend(...before);
+    quotes.append(...after);
+    cards = [...before, ...cards, ...after];
+    for (const a of quotes.getAnimations({ subtree: true })) if (a.animationName) a.startTime = 0; // ленты в копиях идут одинаково
+  }
   const center = (c) => c.offsetLeft + c.offsetWidth / 2 - quotes.clientWidth / 2;
-  const mark = () => {
-    const best = cards.reduce((a, b) => Math.abs(center(a) - quotes.scrollLeft) <= Math.abs(center(b) - quotes.scrollLeft) ? a : b);
-    for (const c of cards) c.classList.toggle('on', c === best);
+  const current = () => cards.reduce((best, c, i) => Math.abs(center(c) - quotes.scrollLeft) < Math.abs(center(cards[best]) - quotes.scrollLeft) ? i : best, 0);
+  const mark = () => { const on = current() % size; cards.forEach((c, i) => c.classList.toggle('on', i % size === on)); };
+
+  let gliding = 0;
+  const rewind = () => { // незаметно возвращаемся с копии на такую же карточку в середине
+    const i = current();
+    if (cards.length > size && (i < size || i >= size * 2)) quotes.scrollLeft += center(cards[size + i % size]) - center(cards[i]);
   };
-  quotes.scrollLeft = center(cards[1]);
+  const glide = (index) => {
+    cancelAnimationFrame(gliding);
+    const from = quotes.scrollLeft, to = center(cards[index]), start = performance.now();
+    if (!motion) { quotes.scrollLeft = to; return; }
+    quotes.style.scrollSnapType = 'none';
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 1500));
+      quotes.scrollLeft = from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+      if (t < 1) gliding = requestAnimationFrame(step);
+      else { gliding = 0; quotes.style.scrollSnapType = ''; }
+    };
+    gliding = requestAnimationFrame(step);
+  };
+
+  quotes.scrollLeft = center(cards[cards.length > size ? size + 1 : 1]);
+  mark();
   quotes.addEventListener('scroll', mark, { passive: true });
-  for (const c of cards) c.addEventListener('click', () => quotes.scrollTo({ left: center(c), behavior: 'smooth' }));
+  quotes.addEventListener('click', (e) => {
+    const c = e.target.closest('.quote');
+    if (c) glide(cards.indexOf(c));
+  });
+
+  if (motion) {
+    const hover = matchMedia('(hover: hover)');
+    let visible = false, next = 0, touched = 0;
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; next = performance.now() + 2500; }, { threshold: .4 }).observe(quotes);
+    const stop = () => { // человек листает сам
+      touched = performance.now();
+      cancelAnimationFrame(gliding);
+      gliding = 0;
+      quotes.style.scrollSnapType = '';
+    };
+    for (const type of ['touchstart', 'touchmove', 'wheel']) quotes.addEventListener(type, (e) => { if (type !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+    setInterval(() => {
+      const now = performance.now();
+      if (gliding || !visible || document.hidden) return;
+      if ((hover.matches && quotes.matches(':hover')) || quotes.matches(':focus-visible') || (touched && now - touched < 6000)) { next = Math.max(next, now + 1200); return; }
+      if (now < next) return;
+      rewind();
+      glide(current() + 1);
+      next = now + 1500 + 4500;
+    }, 200);
+  }
 }
 
 // Формы: заявка уходит в api/send.mjs, а оттуда в Telegram
