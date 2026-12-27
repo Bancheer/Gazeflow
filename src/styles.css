@@ -280,6 +280,18 @@ main>.ev-day .ev-list{display:grid;gap:40u;padding:0 27u}
 .on .ribbon{background:var(--green);color:var(--bg)}
 .ev h3{max-width:560u;text-wrap:balance;margin:8u 0 5u;font:600 34u/1 var(--body);text-transform:none}
 .ev .btn{margin-top:46u}
+/* подсветка: первая карточка горит сама, при наведении свет переходит на другую */
+.ev-img{transition:border-color .3s,box-shadow .3s}.ev-img .ribbon{transition:background .3s,color .3s}.ev h3{transition:color .3s}
+@media (hover:hover){
+  .page-events:has(.ev:hover) .ev.on:not(:hover) .ev-img{border-color:#5d5d5d}
+  .page-events:has(.ev:hover) .ev.on:not(:hover) .ribbon{background:var(--bg);color:inherit}
+  .ev:hover .ev-img{border-color:var(--green);box-shadow:0 0 44u #8fff0038}
+  .ev:hover .ribbon{background:var(--green);color:var(--bg)}
+  .ev:hover h3{color:var(--green)}
+  .ev:hover .btn.line{background:var(--green);color:var(--bg);font-weight:800}
+  .ev:hover .btn.line .swap>:first-child{opacity:0}.ev:hover .btn.line .swap>:last-child{opacity:1}
+  .ev .btn.line:hover{background:var(--fg);border-color:var(--fg)}
+}
 
 /* расписание */
 .sch-days{padding:114u 0 36u;display:grid;gap:90u}
