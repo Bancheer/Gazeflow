@@ -75,7 +75,7 @@ if (quotes) {
     for (const c of cards) c.addEventListener('click', () => { quotes.scrollLeft = middle(c); });
   } else {
     quotes.classList.add('ring');
-    // копии с обеих сторон, чтобы круг был без конца
+    // копии с обеих сторон, чтобы лента была без конца
     const copy = () => cards.map((c) => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); return d; });
     const before = copy(), after = copy();
     quotes.prepend(...before);
@@ -96,9 +96,10 @@ if (quotes) {
       quotes.style.setProperty('--r', `${(shown - pos).toFixed(3)}px`);
       const on = Math.round((pos - spots[0]) / step) % size;
       cards.forEach((c, i) => {
-        const d = Math.max(-2, Math.min(2, (spots[i] - pos) / step)); // 0 — в центре, ±1 — соседние
+        const d = (spots[i] - pos) / step; // 0 — в центре, ±1 — соседние
+        const m = Math.min(1, Math.abs(d)); // центральная карточка приподнята, остальные стоят в один ряд ниже
         c.style.setProperty('--d', d.toFixed(4));
-        c.style.setProperty('--m', Math.abs(d).toFixed(4));
+        c.style.setProperty('--m', (m * m * (3 - 2 * m)).toFixed(4));
         c.style.zIndex = Math.abs(d) < .5 ? 2 : 1;
         c.classList.toggle('on', i % size === on);
       });
@@ -197,7 +198,7 @@ if (motion) {
   // Роботы выезжают вслед за прокруткой и прячутся при прокрутке назад; как именно — в styles.css
   const robots = $$('.portrait, .mission > img, .vision > img').map((el) => ({ el, p: null }));
   const progress = (el) => {
-    if (el.matches('.portrait')) return Math.min(1, Math.max(0, scrollY / (innerHeight * (innerWidth < 1100 ? .8 : 1.22)))); // на компьютере около 11 движений колеса
+    if (el.matches('.portrait')) return 1 - (1 - Math.min(1, Math.max(0, scrollY / (innerHeight * .45)))) ** 2; // около 5 движений колеса
     let top = 0; // без учёта сдвига самой анимации
     for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
     if (top < scrollY + innerHeight * 2) el.loading = 'eager';
@@ -217,7 +218,7 @@ if (motion) {
     for (const r of robots) {
       const goal = progress(r.el);
       if (r.p === goal) continue;
-      r.p = r.p === null || Math.abs(goal - r.p) < .0008 ? goal : r.p + (goal - r.p) * (1 - Math.exp(-dt / (r.el.matches('.portrait') ? 420 : 260))); // плавно догоняем прокрутку
+      r.p = r.p === null || Math.abs(goal - r.p) < .0008 ? goal : r.p + (goal - r.p) * (1 - Math.exp(-dt / (r.el.matches('.portrait') ? 110 : 260))); // плавно догоняем прокрутку
       r.el.style.setProperty('--p', r.p.toFixed(4));
       if (r.p !== goal && !frame) frame = requestAnimationFrame(follow);
     }

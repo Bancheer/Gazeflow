@@ -194,7 +194,7 @@ const booked = `
 /* ---------- страницы ---------- */
 const home = `
 <div class="intro">
-  <div class="robot"><div class="robot-track"><img class="portrait" src="assets/img/hero.webp" alt="" fetchpriority="high"></div></div>
+  <img class="portrait" src="assets/img/hero.webp" alt="" fetchpriority="high">
   <section class="hero">
     <h1 class="cap"><span>Events, Meetups &amp;</span> <span>Conferences</span></h1>
     <p>We are a full service international event planning and design studio based in United States. Global clients seek our services to plan, design, and produce their special events, not only in USA, but all over the world.</p>

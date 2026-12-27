@@ -134,10 +134,7 @@ main>.ptitle{height:272u;padding:92u 27u 0}
 
 /* главная */
 .intro{height:1560u}
-/* робот держится на экране, пока страница листается: sticky внутри дорожки; всё, что ниже первого блока, обрезает .robot */
-.robot{--top:241u;--h:1393u;--stay:700u;position:absolute;left:0;top:0;width:640u;height:calc(var(--top) + var(--h));overflow:clip;pointer-events:none}
-.robot-track{position:absolute;left:0;top:var(--top);height:var(--h)}
-.portrait{position:sticky;top:80u;width:551u;height:var(--h)}
+.portrait{position:absolute;left:0;top:241u;width:551u;height:1393u}
 .hero{position:relative;height:701u;padding:92u 27u 0}
 .hero h1{font-size:136u}
 .hero h1 span{display:block}
@@ -377,7 +374,7 @@ main>.ev-day .ev-list{display:grid;gap:40u;padding:0 27u}
 .quote p:not(.role){position:absolute;left:22u;top:154u;width:590u;line-height:25u}
 .quote .ribbon{left:auto;right:0;transition:background var(--glow),color var(--glow)}.quote h3{transition:color var(--glow)}
 .ring{scroll-snap-type:none}
-.ring .quote{transform:perspective(1600px) translate(calc(var(--d)*-14% + var(--r,0px)),calc(var(--m)*59u)) rotateY(calc(var(--d)*-34deg)) scale(calc(1 - var(--m)*.12));transition:border-color var(--glow),box-shadow var(--glow)}
+.ring .quote{transform:translate3d(var(--r,0px),calc(var(--m)*var(--low,59u)),0);transition:border-color var(--glow),box-shadow var(--glow)}
 @media (hover:hover){
   .quote.on:not(:hover,.lit) .ribbon{background:#262626;color:inherit}
   .quote:is(:hover,.lit){border-color:var(--green);box-shadow:0 0 40u #8fff0030}
@@ -535,8 +532,7 @@ main .faq+.booked{margin-top:243u}
 
   /* роботы появляются вслед за прокруткой: --p меняет main.js, 0 — спрятан, 1 — на месте */
   .js .portrait{--p:0}
-  .portrait{translate:calc((var(--p,1) - 1)*var(--out,68%))}
-  .robot-track{height:calc(var(--h) + var(--stay))}
+  .portrait{translate:calc((var(--p,1) - 1)*var(--out,72%))}
   .mission>img{translate:calc((var(--p,1) - 1)*100%);clip-path:inset(0 0 0 calc((1 - var(--p,1))*100%))}
   .vision>img{translate:calc((1 - var(--p,1))*100%);clip-path:inset(0 calc((1 - var(--p,1))*100%) 0 0)}
 }
@@ -583,7 +579,7 @@ main .faq+.booked{margin-top:243u}
   .items p{width:auto}
 
   .intro{height:1323u}
-  .robot{--top:190u;--h:1200u;--stay:200u}.portrait{--out:49%;margin-left:-90u;width:475u}
+  .portrait{--out:53%;left:-90u;top:190u;width:475u;height:1200u}
   .hero{height:562u;padding:79u 24u 0}
   .hero h1{font-size:75u;text-align:right}.hero h1 span+span{margin:3u 0 0}
   .hero p{width:523u;margin:22u 0 0 197u}
@@ -741,7 +737,7 @@ main .faq+.booked{margin-top:243u}
   .items{gap:58u}.items h3{font-size:25.6u;line-height:1.14}.items .arr{margin-top:0}.items p{margin-top:17u}
   .mini,.about-top .mini{flex-direction:column;gap:30u}
   .intro{height:1280u}
-  .robot{--top:372u;--h:905u;--stay:120u;width:300u}.portrait{--out:30%;margin-left:-139u;width:358u}
+  .portrait{--out:34%;left:-139u;top:372u;width:358u;height:905u}
   .hero{height:665u;padding:57u 16u 0}
   .hero h1{font-size:47u;text-align:left;line-height:.851}
   .hero h1 span:first-child{width:260u}
@@ -834,7 +830,7 @@ main .faq+.booked{margin-top:243u}
   .vision{padding:0 0 0 16u;margin-top:0}.vision .items,.vision p{padding-right:16u}
   .vision>img{width:295u;height:681u;margin:0 0 0 49u}
   .testi{padding-bottom:160u}
-  .quotes{height:512u;margin:48u 0 0;gap:12u;padding:4u 16u}
+  .quotes{--low:28u;height:512u;margin:48u 0 0;gap:12u;padding:4u 16u}
   .quote{width:328u;height:480u;padding:26u 20u}.quote.on{transform:none}.quote{transform:translateY(28u)}
   .quote h3{font-size:30u}.quote .role{margin-top:10u}.quote p:not(.role){top:96u;left:21u;width:284u}
   .quote .ribbon{top:auto;left:0;bottom:0;width:100%;height:53u}.quote .ribbon .run{flex-direction:row;width:max-content;height:100%;animation-name:run}
